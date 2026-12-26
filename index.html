@@ -3,95 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sostenibilidad - FP</title>
+<title>Sostenibilidad · Toni Cambra · CIPFP Mislata</title>
 <style>
+  :root {
+    --green: #16a34a;
+    --green-dark: #14532d;
+    --blue: #1e3a8a;
+    --ink: #1f2937;
+    --muted: #6b7280;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
   body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    background: #f3f6f4;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
   }
-  .card {
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    background:
+      linear-gradient(160deg, rgba(10, 40, 25, .82) 0%, rgba(20, 83, 45, .68) 45%, rgba(30, 58, 138, .55) 100%),
+      url("exterior_instituto.jpeg") center 35% / cover no-repeat;
+    color: #fff;
+    padding: 3.5rem 1.5rem 5.5rem;
+    text-align: center;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 60px;
+    background: #f3f6f4;
+    clip-path: ellipse(60% 100% at 50% 100%);
+  }
+  .logo {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
     background: #fff;
-    border-radius: 1.25rem;
-    box-shadow: 0 10px 30px rgba(0,0,0,.08);
-    max-width: 640px;
-    width: 100%;
-    padding: 2.5rem;
+    padding: 8px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.35);
+    margin-bottom: 1.4rem;
   }
-  h1 {
-    color: #166534;
-    font-size: 1.9rem;
-    margin-bottom: .4rem;
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-shadow: 0 2px 12px rgba(0,0,0,.45);
   }
-  .subtitle { color: #6b7280; margin-bottom: 2rem; }
+  .hero .tagline {
+    margin-top: .6rem;
+    font-size: 1.05rem;
+    color: #d1fae5;
+    font-weight: 500;
+  }
+  .author {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    margin-top: 1.5rem;
+    padding: .55rem 1.3rem;
+    border-radius: 999px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(4px);
+    font-weight: 600;
+    font-size: .98rem;
+  }
+  .author svg { flex-shrink: 0; }
+
+  /* ---------- UNIDADES ---------- */
+  .wrap {
+    max-width: 860px;
+    margin: -1.5rem auto 0;
+    padding: 0 1.25rem 3rem;
+    position: relative;
+    z-index: 1;
+  }
+  .section-title {
+    text-align: center;
+    color: var(--green-dark);
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 1.8rem 0 1.2rem;
+  }
+  .units {
+    display: grid;
+    gap: 1rem;
+  }
   a.unit {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.2rem;
     text-decoration: none;
-    background: #f9fafb;
+    background: #fff;
     border: 1px solid #e5e7eb;
-    border-radius: .9rem;
-    padding: 1.1rem 1.3rem;
-    margin-bottom: .9rem;
-    transition: all .15s ease;
-    color: #111827;
+    border-radius: 1rem;
+    padding: 1.25rem 1.4rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
   a.unit:hover {
-    border-color: #16a34a;
-    background: #f0fdf4;
-    transform: translateX(4px);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(22,163,74,.16);
+    border-color: #86efac;
   }
   .badge {
     flex-shrink: 0;
-    width: 3rem; height: 3rem;
-    border-radius: .7rem;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 1.1rem; color: #fff;
+    width: 3.4rem;
+    height: 3.4rem;
+    border-radius: .9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
   }
-  .b1 { background: #16a34a; }
-  .b2 { background: #2563eb; }
-  .b3 { background: #9333ea; }
-  .unit-title { font-weight: 600; font-size: 1.05rem; }
-  .unit-desc { color: #6b7280; font-size: .875rem; }
-  footer { margin-top: 1.6rem; color: #9ca3af; font-size: .8rem; text-align: center; }
+  .b1 { background: linear-gradient(135deg, #22c55e, #15803d); }
+  .b2 { background: linear-gradient(135deg, #3b82f6, #1e3a8a); }
+  .b3 { background: linear-gradient(135deg, #a855f7, #6b21a8); }
+  .unit-title { font-weight: 700; font-size: 1.08rem; color: var(--ink); }
+  .unit-desc { color: var(--muted); font-size: .9rem; margin-top: .15rem; }
+  .arrow {
+    margin-left: auto;
+    color: #d1d5db;
+    font-size: 1.3rem;
+    transition: transform .18s ease, color .18s ease;
+  }
+  a.unit:hover .arrow { transform: translateX(4px); color: var(--green); }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .82rem;
+    padding: 0 1rem 2.2rem;
+  }
+  footer strong { color: var(--green-dark); }
+
+  @media (max-width: 480px) {
+    .hero { padding-top: 2.5rem; }
+    a.unit { padding: 1rem; gap: .9rem; }
+    .badge { width: 2.9rem; height: 2.9rem; font-size: .95rem; }
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🌱 Sostenibilidad</h1>
-    <p class="subtitle">Material de la asignatura &mdash; Formación Profesional</p>
 
-    <a class="unit" href="ssp_u1_standalone.html">
-      <span class="badge b1">U1</span>
-      <span>
-        <span class="unit-title">Unidad 1 &mdash; Concepto de Sostenibilidad y los ODS</span><br>
-        <span class="unit-desc">Retos globales, el cambio climático y los Objetivos de Desarrollo Sostenible</span>
-      </span>
-    </a>
+  <header class="hero">
+    <img class="logo" src="logo_cipfpmislata.jpeg" alt="Logo del CIPFP Mislata">
+    <h1>Sostenibilidad</h1>
+    <p class="tagline">Material de la asignatura &mdash; Formación Profesional</p>
+    <span class="author">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Toni Cambra
+    </span>
+  </header>
 
-    <a class="unit" href="ssp_u2_standalone.html">
-      <span class="badge b2">U2</span>
-      <span>
-        <span class="unit-title">Unidad 2 &mdash; Sostenibilidad en Procesos, Productos y Servicios</span><br>
-        <span class="unit-desc">Ciclo de vida: extracci&oacute;n, producci&oacute;n, distribuci&oacute;n, consumo y residuos</span>
-      </span>
-    </a>
+  <main class="wrap">
+    <h2 class="section-title">Unidades</h2>
+    <div class="units">
 
-    <a class="unit" href="ssp_u3_standalone.html">
-      <span class="badge b3">U3</span>
-      <span>
-        <span class="unit-title">Unidad 3 &mdash; Sostenibilidad Aplicada al Sistema Productivo</span><br>
-        <span class="unit-desc">Criterios ASG/ESG, normativa CSRD y transparencia corporativa</span>
-      </span>
-    </a>
+      <a class="unit" href="ssp_u1_standalone.html">
+        <span class="badge b1">U1</span>
+        <span>
+          <span class="unit-title">Concepto de Sostenibilidad y los ODS</span><br>
+          <span class="unit-desc">Retos globales, el cambio climático y los Objetivos de Desarrollo Sostenible</span>
+        </span>
+        <span class="arrow">&rarr;</span>
+      </a>
 
-    <footer>FP &middot; Sostenibilidad</footer>
-  </div>
+      <a class="unit" href="ssp_u2_standalone.html">
+        <span class="badge b2">U2</span>
+        <span>
+          <span class="unit-title">Sostenibilidad en Procesos, Productos y Servicios</span><br>
+          <span class="unit-desc">Ciclo de vida: extracci&oacute;n, producci&oacute;n, distribuci&oacute;n, consumo y residuos</span>
+        </span>
+        <span class="arrow">&rarr;</span>
+      </a>
+
+      <a class="unit" href="ssp_u3_standalone.html">
+        <span class="badge b3">U3</span>
+        <span>
+          <span class="unit-title">Sostenibilidad Aplicada al Sistema Productivo</span><br>
+          <span class="unit-desc">Criterios ASG/ESG, normativa CSRD y transparencia corporativa</span>
+        </span>
+        <span class="arrow">&rarr;</span>
+      </a>
+
+    </div>
+  </main>
+
+  <footer>
+    <strong>CIPFP Mislata</strong> &middot; Sostenibilidad &middot; Toni Cambra
+  </footer>
+
 </body>
 </html>
