@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sostenibilidad - Bloque 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'media', theme: { extend: {} } }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    video { background: #000; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>
+    <div style="padding:20px;font-family:system-ui;color:#b91c1c">Esta página necesita JavaScript habilitado para mostrarse.</div>
+  </noscript>
+  <script>
+    window.addEventListener('error', function(e) {
+      var r = document.getElementById('root');
+      if (r && r.innerHTML.trim() === '') {
+        r.innerHTML = '<pre style="white-space:pre-wrap;color:#b91c1c;padding:20px;font:14px/1.5 ui-monospace,monospace;background:#fff">Error al cargar la página:\n' + (e.message || e) + '\n' + (e.filename||'') + ':' + (e.lineno||'') + '</pre>';
+      }
+    });
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script>
+const {
+  useState,
+  useEffect
+} = React;
+
+// Local video component (replaces YouTube external thumbnails with local HTML5 playback)
+const YouTubeEmbed = ({
+  videoId,
+  title
+}) => {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "my-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "block relative rounded-lg overflow-hidden shadow-xl group",
+    "aria-label": `Vídeo: ${title}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "relative pb-[56.25%] bg-black"
+  }, /*#__PURE__*/React.createElement("video", {
+    controls: true,
+    preload: "metadata",
+    className: "absolute top-0 left-0 w-full h-full object-contain bg-black",
+    title: title
+  }, /*#__PURE__*/React.createElement("source", {
+    src: `videos/${videoId}.mp4`,
+    type: "video/mp4"
+  }), "Tu navegador no soporta vídeo HTML5. Puedes descargar el vídeo desde la carpeta ", /*#__PURE__*/React.createElement("code", null, "videos/"), ".")), /*#__PURE__*/React.createElement("div", {
+    className: "bg-gradient-to-t from-black/80 to-transparent p-4 bg-gray-900"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-white font-medium text-sm sm:text-base truncate"
+  }, title), /*#__PURE__*/React.createElement("p", {
+    className: "text-gray-300 text-xs mt-1 flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-1"
+  }, "▶"), " Reproducción local"))));
+};
+
+// Interactive simulation for Linear vs Circular Economy
+const EconomySimulation = () => {
+  const linearPhases = [{
+    id: 'extract',
+    title: 'Extracción',
+    description: 'Se extraen materias primas vírgenes de la naturaleza, a menudo de forma intensiva y con un alto coste ambiental.',
+    icon: '⛏️'
+  }, {
+    id: 'produce',
+    title: 'Producción',
+    description: 'Las materias primas se procesan y transforman en productos, consumiendo grandes cantidades de energía y generando contaminación.',
+    icon: '🏭'
+  }, {
+    id: 'distribute',
+    title: 'Distribución',
+    description: 'Los productos se transportan a los puntos de venta, lo que implica una huella de carbono significativa debido a la logística.',
+    icon: '🚚'
+  }, {
+    id: 'consume',
+    title: 'Consumo',
+    description: 'Los consumidores compran y utilizan los productos. El modelo fomenta el uso a corto plazo y la obsolescencia.',
+    icon: '🛒'
+  }, {
+    id: 'waste',
+    title: 'Residuos',
+    description: 'Una vez que el producto ya no sirve, se desecha, terminando en vertederos o incineradoras, generando contaminación.',
+    icon: '🗑️'
+  }];
+  const circularPhases = [{
+    id: 'design',
+    title: 'Ecodiseño',
+    description: 'Se diseñan productos pensando en su durabilidad, reparabilidad, modularidad y futuro reciclaje.',
+    icon: '🎨'
+  }, {
+    id: 'produce-reman',
+    title: 'Producción / Remanufactura',
+    description: 'Se fabrica usando materiales reciclados y procesos eficientes. Se remanufacturan productos antiguos.',
+    icon: '♻️'
+  }, {
+    id: 'distribute-circular',
+    title: 'Distribución',
+    description: 'Logística optimizada para reducir emisiones, incluyendo la logística inversa para la recogida de productos.',
+    icon: '🌍'
+  }, {
+    id: 'consume-reuse',
+    title: 'Consumo, Reutilización, Reparación',
+    description: 'Se fomenta un uso prolongado, la reparación de productos y la reutilización para extender su vida útil.',
+    icon: '🔧'
+  }, {
+    id: 'recycle',
+    title: 'Reciclaje / Recogida',
+    description: 'Los materiales de productos al final de su vida se recogen y reciclan para ser reintroducidos en el ciclo de producción.',
+    icon: '🔄'
+  }];
+  const [activeCircularPhase, setActiveCircularPhase] = useState(null);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "my-12 p-6 bg-gray-50 dark:bg-gray-800 rounded-2xl shadow-inner"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-200 mt-4 mb-8 text-center font-bold pl-3 border-l-4 border-emerald-500"
+  }, "Simulación Interactiva: Modelos Económicos"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 lg:grid-cols-2 gap-12"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-6 border border-gray-300 dark:border-gray-600 rounded-xl shadow-lg bg-white dark:bg-gray-700"
+  }, /*#__PURE__*/React.createElement("h5", {
+    className: "text-2xl font-bold text-center mb-8 text-red-600 dark:text-red-400"
+  }, "Economía Lineal: Usar y Tirar"), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-col items-center space-y-2"
+  }, linearPhases.map((phase, index) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: phase.id
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "group relative flex flex-col items-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-32 h-32 bg-gradient-to-br from-gray-200 to-gray-400 dark:from-gray-600 dark:to-gray-800 rounded-full flex items-center justify-center text-center p-2 shadow-md transition-all duration-300 transform group-hover:scale-110 group-hover:shadow-xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl"
+  }, phase.icon), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm font-semibold text-gray-800 dark:text-gray-100 mt-1"
+  }, phase.title))), /*#__PURE__*/React.createElement("div", {
+    className: "absolute z-20 w-64 p-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none transform -translate-y-full -top-4"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-700 dark:text-gray-200"
+  }, phase.description))), index < linearPhases.length - 1 && /*#__PURE__*/React.createElement("div", {
+    className: "h-12 w-1 bg-red-400 dark:bg-red-600 relative"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "absolute bottom-1 left-1/2 -translate-x-1/2 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-red-400 dark:border-t-red-600"
+  })))))), /*#__PURE__*/React.createElement("div", {
+    className: "p-6 border border-gray-300 dark:border-gray-600 rounded-xl shadow-lg bg-white dark:bg-gray-700"
+  }, /*#__PURE__*/React.createElement("h5", {
+    className: "text-2xl font-bold text-center mb-8 text-green-600 dark:text-green-400"
+  }, "Economía Circular: Reutilizar y Regenerar"), /*#__PURE__*/React.createElement("div", {
+    className: "relative w-full aspect-square flex items-center justify-center max-w-md mx-auto"
+  }, activeCircularPhase ? /*#__PURE__*/React.createElement("div", {
+    className: "absolute z-20 w-3/4 max-w-xs h-auto bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-2xl shadow-2xl p-5 flex flex-col items-center justify-center text-center transition-opacity duration-300"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mb-2"
+  }, activeCircularPhase.icon), /*#__PURE__*/React.createElement("h6", {
+    className: "text-base font-bold text-green-700 dark:text-green-400 mb-1"
+  }, activeCircularPhase.title), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs sm:text-sm text-gray-700 dark:text-gray-200"
+  }, activeCircularPhase.description)) : /*#__PURE__*/React.createElement("div", {
+    className: "absolute z-20 w-2/3 max-w-xs h-auto flex flex-col items-center justify-center text-center transition-opacity duration-300 pointer-events-none"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mb-2"
+  }, "🔄"), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs sm:text-sm text-gray-600 dark:text-gray-400 font-semibold"
+  }, "Pasa el ratón o pulsa sobre un icono para ver los detalles.")), circularPhases.map((phase, index) => {
+    const angle = index / circularPhases.length * 2 * Math.PI - Math.PI / 2;
+    const x = 50 + 40 * Math.cos(angle);
+    const y = 50 + 40 * Math.sin(angle);
+    return /*#__PURE__*/React.createElement("div", {
+      key: phase.id,
+      className: "group absolute z-10",
+      style: {
+        left: `${x}%`,
+        top: `${y}%`,
+        transform: 'translate(-50%, -50%)'
+      },
+      onMouseEnter: () => setActiveCircularPhase(phase),
+      onMouseLeave: () => setActiveCircularPhase(null),
+      onClick: () => setActiveCircularPhase(activeCircularPhase?.id === phase.id ? null : phase)
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-green-200 to-blue-300 dark:from-green-700 dark:to-blue-800 rounded-full flex items-center justify-center text-center p-2 shadow-md transition-all duration-300 transform group-hover:scale-110 group-hover:shadow-xl cursor-pointer"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-center"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "text-2xl sm:text-3xl"
+    }, phase.icon), /*#__PURE__*/React.createElement("p", {
+      className: "text-[10px] sm:text-xs font-semibold text-gray-800 dark:text-gray-100 mt-0.5 leading-tight"
+    }, phase.title))));
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "absolute w-full h-full pointer-events-none"
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 100 100",
+    className: "w-full h-full"
+  }, /*#__PURE__*/React.createElement("path", {
+    id: "circlePath",
+    fill: "none",
+    stroke: "url(#arrowGradient)",
+    strokeWidth: "1",
+    strokeDasharray: "5, 3",
+    d: "M 50, 50 m -40, 0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0"
+  }), /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "arrowGradient",
+    x1: "0%",
+    y1: "0%",
+    x2: "100%",
+    y2: "100%"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "0%",
+    style: {
+      stopColor: '#34d399'
+    }
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "100%",
+    style: {
+      stopColor: '#60a5fa'
+    }
+  })))))))));
+};
+
+// Main App Component
+function App() {
+  const [activeSectionId, setActiveSectionId] = useState('welcome-section');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const showSection = sectionId => {
+    setActiveSectionId(sectionId);
+    setMobileMenuOpen(false);
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) mainContent.scrollTop = 0;
+  };
+  useEffect(() => {
+    showSection('welcome-section');
+  }, []);
+
+  // Data for the development philosophies section (2.1.5)
+  const philosophies = [{
+    id: 'fossil',
+    title: 'Productivismo Fósil',
+    subtitle: 'La era del "quemar para crecer"',
+    icon: '🏭',
+    description: 'Piensa en las grandes fábricas y coches del siglo pasado. Este modelo se basaba en usar muchísima energía de combustibles fósiles (carbón, petróleo, gas). Nos trajo mucha riqueza y avances, pero también la contaminación que vemos hoy y el agotamiento de recursos. Es como si para correr muy rápido, te agotaras por completo y no pudieras seguir.',
+    borderColor: 'border-red-500',
+    textColor: 'text-red-500',
+    darkTextColor: 'dark:text-red-400'
+  }, {
+    id: 'green',
+    title: 'Productivismo Verde',
+    subtitle: 'Crecer, pero reduciendo impactos',
+    icon: '🌿',
+    description: 'Este es un paso adelante. La idea es seguir creciendo económicamente, pero intentando ser más "verdes". Esto significa usar energías renovables (solar, eólica), fabricar productos más eficientes y reducir la contaminación. Es una buena intención, pero a veces no cuestiona si realmente necesitamos producir y consumir tanto. Es como intentar correr la misma maratón, pero con zapatillas más eficientes.',
+    borderColor: 'border-green-500',
+    textColor: 'text-green-500',
+    darkTextColor: 'dark:text-green-400'
+  }, {
+    id: 'post-growth',
+    title: 'Post-crecentismo',
+    subtitle: '¿Y si dejamos de obsesionarnos con crecer?',
+    icon: '🧘',
+    description: 'Este enfoque es más radical y nos invita a reflexionar: ¿Es realmente necesario que la economía crezca sin parar para que vivamos mejor? Los post-crecentistas sugieren que podemos vivir bien (o incluso mejor) si nos centramos en otras cosas: la calidad de vida, la comunidad, la naturaleza, en vez de solo en "tener más". Proponen reducir el consumo en los países más desarrollados y buscar un equilibrio más justo. Es como preguntarse si es mejor ganar una maratón o disfrutar del paisaje y llegar en paz.',
+    borderColor: 'border-blue-500',
+    textColor: 'text-blue-500',
+    darkTextColor: 'dark:text-blue-400'
+  }];
+
+  // Data for the ecodesign principles section (2.2.1)
+  const ecodesignPrinciples = [{
+    icon: '🧱',
+    title: 'Minimización de Materiales',
+    description: 'Reducir la cantidad de materiales y optar por aquellos con menor impacto: reciclados, renovables o no tóxicos.',
+    example: 'Un chasis de servidor fabricado con aluminio reciclado en lugar de bauxita virgen.'
+  }, {
+    icon: '💨',
+    title: 'Reducción de Contaminación',
+    description: 'Disminuir las emisiones, vertidos y residuos peligrosos en todas las fases del ciclo de vida del producto.',
+    example: 'Sistemas de refrigeración de data centers que usan agua reciclada o aire exterior.'
+  }, {
+    icon: '⚡',
+    title: 'Eficiencia Energética',
+    description: 'Diseñar productos y servicios que requieran menos energía para fabricarse, funcionar y desmantelarse.',
+    example: 'Dispositivos con procesadores de bajo consumo o software con algoritmos optimizados.'
+  }, {
+    icon: '⏳',
+    title: 'Extensión de Vida Útil',
+    description: 'Promover la durabilidad, reparabilidad y modularidad para que los productos duren más tiempo.',
+    example: 'Un portátil con módulos de RAM o almacenamiento fácilmente reemplazables.'
+  }, {
+    icon: '♻️',
+    title: 'Facilitar el Reciclaje',
+    description: 'Asegurar que los productos se puedan desmontar fácilmente y sus materiales sean recuperables.',
+    example: 'Cableado de red con conectores estándar y materiales fáciles de separar para reciclar.'
+  }, {
+    icon: '📉',
+    title: 'Reducción de Impacto en Uso',
+    description: 'Considerar el consumo de energía y recursos (como agua) durante la utilización del producto.',
+    example: 'Una app con código eficiente que minimiza el consumo de batería del dispositivo.'
+  }, {
+    icon: '📦',
+    title: 'Optimización Logística',
+    description: 'Diseñar productos compactos o apilables para optimizar el transporte y reducir emisiones.',
+    example: 'Embalajes que maximizan el espacio de carga y minimizan el volumen total.'
+  }, {
+    icon: '☠️',
+    title: 'Evitar Sustancias Tóxicas',
+    description: 'Eliminar o reducir el uso de materiales peligrosos para el medio ambiente y la salud humana.',
+    example: 'Cumplir con la normativa RoHS, que restringe el uso de plomo y mercurio.'
+  }];
+
+  // Data for Fairphone principles section (2.3.1)
+  const fairphonePrinciples = [{
+    icon: '🔧',
+    title: 'Reparabilidad Total',
+    description: 'Construido por módulos (pantalla, batería, cámara) que puedes cambiar tú mismo sin herramientas especiales, alargando su vida útil.'
+  }, {
+    icon: '🌿',
+    title: 'Materiales Justos y Reciclados',
+    description: 'Utiliza plásticos reciclados, metales de minas éticas y oro de comercio justo, asegurando una cadena de suministro responsable.'
+  }, {
+    icon: '⏳',
+    title: 'Hecho para Durar',
+    description: 'Ofrece 5 años de garantía y se compromete a 8 años de actualizaciones de software, luchando contra la obsolescencia programada.'
+  }, {
+    icon: '🔄',
+    title: 'Compensación de Residuos',
+    description: 'Por cada teléfono vendido, la empresa recicla una cantidad equivalente de e-waste, promoviendo un ciclo de vida más circular.'
+  }, {
+    icon: '🤝',
+    title: 'Respeto por las Personas',
+    description: 'Se asegura de que los trabajadores de las fábricas reciban salarios dignos y trabajen en condiciones seguras y justas.'
+  }];
+
+  // Data for Greenwashing Criteria (2.2.3)
+  const greenwashingCriteria = [{
+    title: 'Ambigüedad',
+    description: 'Uso de términos genéricos como "natural", "eco-amigable" o "verde" sin ofrecer detalles específicos o certificaciones que los respalden.',
+    example: 'Un software publicitado como "ecológico" sin especificar cómo su desarrollo o funcionamiento reduce el consumo de recursos.',
+    icon: '🌫️'
+  }, {
+    title: 'Falsas Etiquetas',
+    description: 'Presentación de logotipos o sellos "verdes" que no corresponden a certificaciones reconocidas, generando confusión.',
+    example: 'Un fabricante que crea su propio sello de "Producto Verde" sin cumplir con ninguna normativa oficial.',
+    icon: '🏷️'
+  }, {
+    title: 'Énfasis Irrelevante',
+    description: 'Destacar un atributo ambiental positivo que es insignificante en el contexto global o que ya es un requisito legal.',
+    example: 'Un cable de red que presume de ser "libre de plomo" cuando su uso ya está prohibido por ley (RoHS).',
+    icon: '🤏'
+  }, {
+    title: 'Ocultar lo malo',
+    description: 'Enfatizar un beneficio menor mientras se ignoran impactos negativos mucho más significativos en otras etapas.',
+    example: 'Una nube "carbono neutral" por comprar créditos, pero que no reduce el consumo real de sus datacenters.',
+    icon: '🙈'
+  }, {
+    title: 'Sin Pruebas',
+    description: 'Realizar afirmaciones ambientales sin proporcionar datos, informes o certificaciones que las demuestren de manera transparente.',
+    example: 'Un proveedor que dice reducir emisiones al 50% sin presentar ningún cálculo auditado.',
+    icon: '📄'
+  }];
+
+  // --- Quiz States and Functions ---
+  const [greenwashingAnswer, setGreenwashingAnswer] = useState('');
+  const [greenwashingFeedback, setGreenwashingFeedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkGreenwashingAnswer = () => {
+    if (!greenwashingAnswer) {
+      setGreenwashingFeedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (greenwashingAnswer === 'true') {
+      setGreenwashingFeedback({
+        text: '¡Correcto! Es un ejemplo claro de Greenwashing, ya que se enfatiza un atributo menor mientras se ignoran impactos ambientales más significativos.',
+        color: 'text-green-600'
+      });
+    } else {
+      setGreenwashingFeedback({
+        text: 'Incorrecto. Recuerda que el Greenwashing implica destacar atributos menores mientras se ocultan problemas mayores de sostenibilidad.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [ecodesignAnswer, setEcodesignAnswer] = useState('');
+  const [ecodesignFeedback, setEcodesignFeedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkEcodesignAnswer = () => {
+    if (!ecodesignAnswer) {
+      setEcodesignFeedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (ecodesignAnswer === 'a') {
+      setEcodesignFeedback({
+        text: '¡Correcto! Maximizar el uso de materiales vírgenes no es un principio del Ecodiseño; de hecho, es lo contrario.',
+        color: 'text-green-600'
+      });
+    } else {
+      setEcodesignFeedback({
+        text: 'Incorrecto. Revisa los principios del Ecodiseño para identificar la opción que no se alinea con sus objetivos.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [fairphoneQ1Answer, setFairphoneQ1Answer] = useState('');
+  const [fairphoneQ1Feedback, setFairphoneQ1Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkFairphoneQuestion1 = () => {
+    if (!fairphoneQ1Answer) {
+      setFairphoneQ1Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (fairphoneQ1Answer === 'b') {
+      setFairphoneQ1Feedback({
+        text: '¡Correcto! La reparabilidad y la modularidad son clave para extender la vida útil de los productos.',
+        color: 'text-green-600'
+      });
+    } else {
+      setFairphoneQ1Feedback({
+        text: 'Incorrecto. Revisa las características del Fairphone relacionadas con la extensión de la vida útil.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [datacenterQ2Blank1, setDatacenterQ2Blank1] = useState('');
+  const [datacenterQ2Blank2, setDatacenterQ2Blank2] = useState('');
+  const [datacenterQ2Feedback, setDatacenterQ2Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkDatacenterQuestion2 = () => {
+    const correct1 = ['electricidad', 'energía', 'energia'];
+    const correct2 = ['gases de efecto invernadero', 'gases de invernadero', 'gases de efecto invernadero (gei)', 'gei'];
+    let isCorrect = true;
+    let feedbackText = '';
+    if (!datacenterQ2Blank1.trim() || !datacenterQ2Blank2.trim()) {
+      setDatacenterQ2Feedback({
+        text: 'Por favor, rellena ambos espacios en blanco.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (!correct1.includes(datacenterQ2Blank1.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El primer espacio en blanco es incorrecto. ';
+    }
+    if (!correct2.includes(datacenterQ2Blank2.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El segundo espacio en blanco es incorrecto. ';
+    }
+    if (isCorrect) {
+      setDatacenterQ2Feedback({
+        text: '¡Correcto! Los centros de datos consumen grandes cantidades de electricidad para su funcionamiento y refrigeración, lo que contribuye a las emisiones de gases de efecto invernadero a la atmósfera.',
+        color: 'text-green-600'
+      });
+    } else {
+      setDatacenterQ2Feedback({
+        text: feedbackText.trim() + ' Por favor, revisa tus respuestas.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [evalSustQ1Answer, setEvalSustQ1Answer] = useState('');
+  const [evalSustQ1Feedback, setEvalSustQ1Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkEvalSustQuestion1 = () => {
+    if (!evalSustQ1Answer) {
+      setEvalSustQ1Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (evalSustQ1Answer === 'a') {
+      setEvalSustQ1Feedback({
+        text: '¡Correcto! EPEAT es una certificación específica para electrónica sostenible.',
+        color: 'text-green-600'
+      });
+    } else {
+      setEvalSustQ1Feedback({
+        text: 'Incorrecto. Revisa las certificaciones específicas en informática en la sección 2.4.1.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [evalSustQ2Blank1, setEvalSustQ2Blank1] = useState('');
+  const [evalSustQ2Blank2, setEvalSustQ2Blank2] = useState('');
+  const [evalSustQ2Feedback, setEvalSustQ2Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkEvalSustQuestion2 = () => {
+    const correct1 = ['huella'];
+    const correct2 = ['hídrica', 'hidrica'];
+    let isCorrect = true;
+    let feedbackText = '';
+    if (!evalSustQ2Blank1.trim() || !evalSustQ2Blank2.trim()) {
+      setEvalSustQ2Feedback({
+        text: 'Por favor, rellena ambos espacios en blanco.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (!correct1.includes(evalSustQ2Blank1.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El primer espacio en blanco es incorrecto. ';
+    }
+    if (!correct2.includes(evalSustQ2Blank2.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El segundo espacio en blanco es incorrecto. ';
+    }
+    if (isCorrect) {
+      setEvalSustQ2Feedback({
+        text: '¡Correcto! La huella hídrica mide el consumo total de agua dulce.',
+        color: 'text-green-600'
+      });
+    } else {
+      setEvalSustQ2Feedback({
+        text: feedbackText.trim() + ' Por favor, revisa tus respuestas.',
+        color: 'text-red-600'
+      });
+    }
+  };
+
+  // Autoevaluation Quizzes (General)
+  const [autoevalQ1Answer, setAutoevalQ1Answer] = useState('');
+  const [autoevalQ1Feedback, setAutoevalQ1Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion1 = () => {
+    if (!autoevalQ1Answer) {
+      setAutoevalQ1Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ1Answer === 'b') {
+      setAutoevalQ1Feedback({
+        text: '¡Correcto! El Ecodiseño busca reducir el impacto ambiental desde la fase de concepción del producto.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ1Feedback({
+        text: 'Incorrecto. El Ecodiseño se centra en la integración ambiental en el diseño del producto.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ2Answer, setAutoevalQ2Answer] = useState('');
+  const [autoevalQ2Feedback, setAutoevalQ2Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion2 = () => {
+    if (!autoevalQ2Answer) {
+      setAutoevalQ2Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ2Answer === 'false') {
+      setAutoevalQ2Feedback({
+        text: '¡Correcto! La directiva RoHS es de cumplimiento OBLIGATORIO en la Unión Europea, no voluntaria.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ2Feedback({
+        text: 'Incorrecto. RoHS es una normativa legal de obligado cumplimiento, no una certificación voluntaria.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ3Blank1, setAutoevalQ3Blank1] = useState('');
+  const [autoevalQ3Blank2, setAutoevalQ3Blank2] = useState('');
+  const [autoevalQ3Feedback, setAutoevalQ3Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion3 = () => {
+    const correct1 = ['pue', 'power usage effectiveness'];
+    const correct2 = ['1.0', '1', '1,0'];
+    let isCorrect = true;
+    let feedbackText = '';
+    if (!autoevalQ3Blank1.trim() || !autoevalQ3Blank2.trim()) {
+      setAutoevalQ3Feedback({
+        text: 'Por favor, rellena ambos espacios en blanco.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (!correct1.includes(autoevalQ3Blank1.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El primer espacio en blanco es incorrecto. ';
+    }
+    if (!correct2.includes(autoevalQ3Blank2.trim())) {
+      isCorrect = false;
+      feedbackText += 'El segundo espacio en blanco es incorrecto. ';
+    }
+    if (isCorrect) {
+      setAutoevalQ3Feedback({
+        text: '¡Correcto! El índice PUE mide la eficiencia energética de un centro de datos, y un valor cercano a 1.0 indica una mayor eficiencia.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ3Feedback({
+        text: feedbackText.trim() + ' Por favor, revisa tus respuestas.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ4Answer, setAutoevalQ4Answer] = useState('');
+  const [autoevalQ4Feedback, setAutoevalQ4Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion4 = () => {
+    if (!autoevalQ4Answer) {
+      setAutoevalQ4Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ4Answer === 'c') {
+      setAutoevalQ4Feedback({
+        text: '¡Correcto! El Greenwashing es la práctica de "lavar la imagen" sin un compromiso real.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ4Feedback({
+        text: 'Incorrecto. Revisa el concepto de Greenwashing en la sección 2.2.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ5Answer, setAutoevalQ5Answer] = useState('');
+  const [autoevalQ5Feedback, setAutoevalQ5Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion5 = () => {
+    if (!autoevalQ5Answer) {
+      setAutoevalQ5Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ5Answer === 'false') {
+      setAutoevalQ5Feedback({
+        text: '¡Correcto! El modelo lineal es "usar y tirar", no se basa en la reutilización constante, a diferencia de la economía circular.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ5Feedback({
+        text: 'Incorrecto. Recuerda las diferencias entre economía lineal y circular en la sección 2.1.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ6Blank1, setAutoevalQ6Blank1] = useState('');
+  const [autoevalQ6Blank2, setAutoevalQ6Blank2] = useState('');
+  const [autoevalQ6Feedback, setAutoevalQ6Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion6 = () => {
+    const correct1 = ['huella'];
+    const correct2 = ['carbono'];
+    let isCorrect = true;
+    let feedbackText = '';
+    if (!autoevalQ6Blank1.trim() || !autoevalQ6Blank2.trim()) {
+      setAutoevalQ6Feedback({
+        text: 'Por favor, rellena ambos espacios en blanco.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (!correct1.includes(autoevalQ6Blank1.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El primer espacio en blanco es incorrecto. ';
+    }
+    if (!correct2.includes(autoevalQ6Blank2.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El segundo espacio en blanco es incorrecto. ';
+    }
+    if (isCorrect) {
+      setAutoevalQ6Feedback({
+        text: '¡Correcto! La Huella de Carbono mide las emisiones de gases de efecto invernadero.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ6Feedback({
+        text: feedbackText.trim() + ' Por favor, revisa tus respuestas.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ7Answer, setAutoevalQ7Answer] = useState('');
+  const [autoevalQ7Feedback, setAutoevalQ7Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion7 = () => {
+    if (!autoevalQ7Answer) {
+      setAutoevalQ7Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ7Answer === 'd') {
+      setAutoevalQ7Feedback({
+        text: '¡Correcto! La ONU es quien establece los Objetivos de Desarrollo Sostenible (ODS).',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ7Feedback({
+        text: 'Incorrecto. Revisa la sección 2.4 sobre organismos de sostenibilidad.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ8Answer, setAutoevalQ8Answer] = useState('');
+  const [autoevalQ8Feedback, setAutoevalQ8Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion8 = () => {
+    if (!autoevalQ8Answer) {
+      setAutoevalQ8Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ8Answer === 'false') {
+      setAutoevalQ8Feedback({
+        text: '¡Correcto! El informe fue una alerta sobre límites, no una predicción de fecha exacta.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ8Feedback({
+        text: 'Incorrecto. Revisa la sección 2.1.4 sobre el Club de Roma.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ9Answer, setAutoevalQ9Answer] = useState('');
+  const [autoevalQ9Feedback, setAutoevalQ9Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion9 = () => {
+    if (!autoevalQ9Answer) {
+      setAutoevalQ9Feedback({
+        text: 'Por favor, selecciona una opción.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (autoevalQ9Answer === 'd') {
+      setAutoevalQ9Feedback({
+        text: '¡Correcto! Los centros de datos no impactan directamente en el aumento de la población mundial.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ9Feedback({
+        text: 'Incorrecto. Revisa los impactos ambientales de los centros de datos en la sección 2.3.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const [autoevalQ10Blank1, setAutoevalQ10Blank1] = useState('');
+  const [autoevalQ10Blank2, setAutoevalQ10Blank2] = useState('');
+  const [autoevalQ10Feedback, setAutoevalQ10Feedback] = useState({
+    text: '',
+    color: ''
+  });
+  const checkAutoevalQuestion10 = () => {
+    const correct1 = ['reparabilidad', 'reparación', 'reparacion'];
+    const correct2 = ['modular', 'modularidad'];
+    let isCorrect = true;
+    let feedbackText = '';
+    if (!autoevalQ10Blank1.trim() || !autoevalQ10Blank2.trim()) {
+      setAutoevalQ10Feedback({
+        text: 'Por favor, rellena ambos espacios en blanco.',
+        color: 'text-amber-500'
+      });
+      return;
+    }
+    if (!correct1.includes(autoevalQ10Blank1.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El primer espacio en blanco es incorrecto. ';
+    }
+    if (!correct2.includes(autoevalQ10Blank2.trim().toLowerCase())) {
+      isCorrect = false;
+      feedbackText += 'El segundo espacio en blanco es incorrecto. ';
+    }
+    if (isCorrect) {
+      setAutoevalQ10Feedback({
+        text: '¡Correcto! El Fairphone se destaca por su fácil reparabilidad y su diseño modular.',
+        color: 'text-green-600'
+      });
+    } else {
+      setAutoevalQ10Feedback({
+        text: feedbackText.trim() + ' Por favor, revisa tus respuestas.',
+        color: 'text-red-600'
+      });
+    }
+  };
+  const objectives = [{
+    text: 'Distinguir entre los modelos de ',
+    bold: 'economía lineal y circular',
+    after: ' y sus implicaciones.'
+  }, {
+    text: 'Identificar los principios clave del ',
+    bold: 'Ecodiseño',
+    after: ' y su aplicación en productos tecnológicos.'
+  }, {
+    text: 'Analizar el impacto ambiental de productos y servicios del sector, como los ',
+    bold: 'centros de datos',
+    after: '.'
+  }, {
+    text: 'Diferenciar entre prácticas sostenibles genuinas y estrategias de ',
+    bold: '"Greenwashing"',
+    after: '.'
+  }, {
+    text: 'Aplicar los principios de la ',
+    bold: 'economía circular',
+    after: ' en el diseño y gestión de tecnologías.'
+  }, {
+    text: 'Evaluar la sostenibilidad de un producto usando ',
+    bold: 'certificaciones, normativas y KPIs',
+    after: '.'
+  }];
+  const navLinkClass = (sectionId, isSub = false) => `flex items-center p-2.5 text-gray-700 dark:text-gray-300 no-underline transition-colors duration-200 rounded-md mx-2 mb-1 cursor-pointer ${isSub ? 'ml-7 text-sm' : 'text-base'} ${activeSectionId === sectionId ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-semibold' : 'hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-emerald-700'}`;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "flex min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "md:hidden fixed top-0 left-0 right-0 z-40 bg-white dark:bg-gray-900 shadow-md px-4 py-3 flex items-center justify-between border-b border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "text-emerald-600 dark:text-emerald-400 font-bold text-lg"
+  }, "Sostenibilidad"), /*#__PURE__*/React.createElement("span", {
+    className: "text-xs text-gray-500 dark:text-gray-400 block"
+  }, "UD 2 · FP")), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setMobileMenuOpen(!mobileMenuOpen),
+    className: "p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800",
+    "aria-label": "Abrir menú"
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "w-6 h-6",
+    fill: "none",
+    stroke: "currentColor",
+    viewBox: "0 0 24 24"
+  }, mobileMenuOpen ? /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M6 18L18 6M6 6l12 12"
+  }) : /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M4 6h16M4 12h16M4 18h16"
+  })))), mobileMenuOpen && /*#__PURE__*/React.createElement("div", {
+    className: "fixed inset-0 bg-black/40 z-30 md:hidden",
+    onClick: () => setMobileMenuOpen(false)
+  }), /*#__PURE__*/React.createElement("aside", {
+    className: `w-64 bg-white dark:bg-gray-900 p-4 shadow-lg fixed top-0 left-0 h-full overflow-y-auto z-40 border-r border-gray-200 dark:border-gray-800 transition-transform duration-300 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pb-4 border-b border-gray-200 dark:border-gray-700 mb-4 mt-2 md:mt-0"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-emerald-600 dark:text-emerald-400 text-2xl font-bold"
+  }, "Sostenibilidad"), /*#__PURE__*/React.createElement("div", {
+    className: "text-gray-500 dark:text-gray-400 text-xs mt-1"
+  }, "Aplicada a los Sectores Productivos")), /*#__PURE__*/React.createElement("nav", {
+    className: "sidebar-menu"
+  }, /*#__PURE__*/React.createElement("ul", null, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-1rem)] text-left ${navLinkClass('welcome-section')}`,
+    onClick: () => showSection('welcome-section')
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2.5"
+  }, "🏠"), " Inicio")), /*#__PURE__*/React.createElement("li", {
+    className: "font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider pt-4 pb-1 px-3 text-xs"
+  }, "Contenidos UD 2"), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('economia-lineal-circular', true)}`,
+    onClick: () => showSection('economia-lineal-circular')
+  }, "2.1. Economía lineal vs. circular")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('procesos', true)}`,
+    onClick: () => showSection('procesos')
+  }, "2.2. Procesos")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('productos-servicios', true)}`,
+    onClick: () => showSection('productos-servicios')
+  }, "2.3. Productos y servicios")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('evaluar-sostenibilidad', true)}`,
+    onClick: () => showSection('evaluar-sostenibilidad')
+  }, "2.4. Evaluar la sostenibilidad")), /*#__PURE__*/React.createElement("li", {
+    className: "font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider pt-5 pb-1 px-3 text-xs"
+  }, "Evaluación"), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('autoevaluacion', true)}`,
+    onClick: () => showSection('autoevaluacion')
+  }, "📝 Cuestionario repaso")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `w-[calc(100%-2.25rem)] text-left ${navLinkClass('actividad-evaluable', true)}`,
+    onClick: () => showSection('actividad-evaluable')
+  }, "🏆 RETO 2 (Evaluable)"))))), /*#__PURE__*/React.createElement("main", {
+    className: "main-content flex-grow p-4 sm:p-8 pt-20 md:pt-8 md:ml-64 overflow-y-auto min-h-screen box-border"
+  }, activeSectionId === 'welcome-section' && /*#__PURE__*/React.createElement("div", {
+    id: "welcome-section",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-10 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h1", {
+    className: "text-3xl sm:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center"
+  }, "2. Sostenibilidad en Procesos, Productos y Servicios"), /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-center mb-8"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => showSection('actividad-evaluable'),
+    className: "inline-flex items-center px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md transition-all duration-200 transform hover:-translate-y-0.5"
+  }, "Ir al RETO 2 (Actualizado) →")), /*#__PURE__*/React.createElement("div", {
+    className: "my-8 bg-gray-50 dark:bg-gray-700/50 p-6 sm:p-8 rounded-2xl shadow-inner border border-gray-200 dark:border-gray-600"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center"
+  }, "Objetivos de Aprendizaje"), /*#__PURE__*/React.createElement("ul", {
+    className: "grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-base sm:text-lg text-gray-700 dark:text-gray-300 max-w-5xl mx-auto"
+  }, objectives.map((objective, index) => /*#__PURE__*/React.createElement("li", {
+    key: index,
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "h-6 w-6 text-green-500 flex-shrink-0 mr-3 mt-1",
+    xmlns: "http://www.w3.org/2000/svg",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+  })), /*#__PURE__*/React.createElement("span", null, objective.text, /*#__PURE__*/React.createElement("strong", {
+    className: "font-semibold text-gray-800 dark:text-gray-200"
+  }, objective.bold), objective.after))))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 lg:grid-cols-3 gap-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lg:col-span-1 flex flex-col gap-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-green-50 dark:bg-green-900/30 p-6 rounded-lg shadow-sm flex items-center"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-10 w-10 text-green-600 dark:text-green-400 mr-4 flex-shrink-0",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    className: "font-semibold text-gray-700 dark:text-gray-200"
+  }, "Duración Estimada"), /*#__PURE__*/React.createElement("p", {
+    className: "text-lg font-bold text-gray-900 dark:text-gray-100"
+  }, "10 horas"))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-purple-50 dark:bg-purple-900/30 p-6 rounded-lg shadow-sm flex items-center"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-10 w-10 text-purple-600 dark:text-purple-400 mr-4 flex-shrink-0",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
+    className: "font-semibold text-gray-700 dark:text-gray-200"
+  }, "Unidad Didáctica"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base font-bold text-gray-900 dark:text-gray-100"
+  }, "2. Sostenibilidad en Procesos, Productos y Servicios")))), /*#__PURE__*/React.createElement("div", {
+    className: "lg:col-span-2 bg-blue-50 dark:bg-blue-900/30 p-6 sm:p-8 rounded-lg shadow-sm border-l-4 border-blue-500"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-7 w-7 mr-3 text-blue-600 dark:text-blue-400",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-5.998 12.078 12.078 0 01.665-6.479L12 14z"
+  })), "Resultados de Aprendizaje (RA)"), /*#__PURE__*/React.createElement("ul", {
+    className: "space-y-4 mt-4"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", {
+    className: "text-blue-800 dark:text-blue-300"
+  }, "RA4:"), /*#__PURE__*/React.createElement("span", {
+    className: "ml-2 text-gray-700 dark:text-gray-300"
+  }, "Propón productos y servicios responsables teniendo en cuenta los principios de la economía circular.")), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", {
+    className: "text-blue-800 dark:text-blue-300"
+  }, "RA5:"), /*#__PURE__*/React.createElement("span", {
+    className: "ml-2 text-gray-700 dark:text-gray-300"
+  }, "Realiza actividades sostenibles minimizando el impacto de las mismas en el medio ambiente.")))))), activeSectionId === 'economia-lineal-circular' && /*#__PURE__*/React.createElement("section", {
+    id: "economia-lineal-circular",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100 mb-5 border-b-2 border-gray-200 dark:border-gray-700 pb-3"
+  }, "2.1. Economía lineal vs. circular"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-8 text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mb-3"
+  }, "2.1.1. ¿Qué es la economía? ¡No es solo dinero!"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-3"
+  }, "Cuando hablamos de \"economía\", a menudo pensamos en bancos, empresas o cuánto tenemos en el bolsillo. Pero la economía es mucho más que eso. Es, en esencia, cómo organizamos todo para que nuestras necesidades se cubran: desde cómo se fabrican los móviles que usamos, la comida que comemos, hasta cómo se gestionan los servicios que utilizamos cada día."), /*#__PURE__*/React.createElement("p", null, "Imagina que tenemos un pastel (nuestros recursos, como el agua, los minerales, la energía). La economía decide cómo lo hacemos más grande (producir), cómo lo repartimos (distribuir) y cómo lo usamos para no quedarnos con hambre (consumir). La clave es hacerlo de forma que el pastel no se acabe y que todos puedan disfrutarlo.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mb-3"
+  }, "2.1.2. La gran diferencia: Modelo lineal vs. Modelo circular"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-3"
+  }, "Durante mucho tiempo, la mayoría de los países han usado un modelo de economía \"lineal\". Piensa en una línea recta: extraemos recursos de la naturaleza (como el petróleo o la madera), los transformamos en productos, los usamos y, cuando ya no nos sirven, ¡a la basura! Este modelo ha sido muy rápido para producir cosas, pero está agotando nuestro planeta y generando muchísima basura."), /*#__PURE__*/React.createElement("p", null, "En la \"economía circular\", la idea es que nada se desperdicie. Diseñamos los productos para que duren más, para que se puedan reparar si se estropean, reutilizar sus piezas o reciclar sus materiales una y otra vez. Es como si el móvil que dejas de usar pudiera convertirse en el material para uno nuevo, sin necesidad de sacar más recursos de la tierra."), /*#__PURE__*/React.createElement(EconomySimulation, null), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "aB2mK5QKyvY",
+    title: "Economía Circular"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mb-3"
+  }, "2.1.3. ¿Cómo hemos llegado a este punto? Un viaje en el tiempo"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-3"
+  }, "Durante la Revolución Industrial descubrimos que podíamos producir cosas en masa de forma muy rápida y barata usando combustibles fósiles (carbón, petróleo). Esto nos dio un progreso increíble, pero con el tiempo nos dimos cuenta de que estábamos usando muchísimos recursos y contaminando el aire y el agua."), /*#__PURE__*/React.createElement("p", null, "Al principio parecía que la Tierra tenía recursos infinitos y que podía absorber toda nuestra contaminación. Pero hay límites. Los científicos nos alertan de que debemos cambiar la forma en que producimos y consumimos para asegurar un futuro para todos.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mb-3"
+  }, "2.1.4. Los límites al crecimiento: El aviso del Club de Roma"), /*#__PURE__*/React.createElement("p", null, "El Club de Roma publicó en 1972 su famoso informe \"Los Límites del Crecimiento\". Fue uno de los primeros grandes avisos de que si seguíamos creciendo sin control (más población, más consumo, más contaminación), llegaríamos a un punto de colapso. No era una predicción de que el mundo se acabaría un día concreto, sino una alerta para que reaccionáramos y buscáramos un equilibrio."), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mt-6 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Recursos Base:"), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "mBSO_qFrMM8",
+    title: "Límites del Crecimiento"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mb-3"
+  }, "2.1.5. Distintos caminos para el desarrollo: ¿significan lo mismo?"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-6"
+  }, "Aquí te presentamos algunas filosofías sobre cómo podemos seguir desarrollándonos:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+  }, philosophies.map(philosophy => /*#__PURE__*/React.createElement("div", {
+    key: philosophy.id,
+    className: `bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] border-t-8 ${philosophy.borderColor}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center mb-4"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-5xl mr-4"
+  }, philosophy.icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: `text-xl font-bold ${philosophy.textColor} ${philosophy.darkTextColor}`
+  }, philosophy.title), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-500 dark:text-gray-400"
+  }, philosophy.subtitle))), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-300 leading-relaxed"
+  }, philosophy.description)))))))), activeSectionId === 'procesos' && /*#__PURE__*/React.createElement("section", {
+    id: "procesos",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100 mb-5 border-b-2 border-gray-200 dark:border-gray-700 pb-3"
+  }, "2.2. Optimización de Procesos para la Sostenibilidad"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6"
+  }, "Comprender cómo los procesos productivos y de servicio impactan en el medio ambiente es fundamental. Nuestro objetivo es que desarrolléis una visión crítica y práctica para implementar soluciones más sostenibles. Analicemos dos conceptos clave: el Ecodiseño y el Greenwashing."), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "2.2.1. El Ecodiseño: Un Enfoque Integral desde el origen"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "El Ecodiseño es una metodología que integra las variables ambientales en el diseño y desarrollo de productos o servicios. Esto implica considerar el impacto ambiental a lo largo de todo su ciclo de vida, desde la extracción de materias primas hasta su fin de vida, con el objetivo de minimizar la huella ecológica."), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mt-6 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Objetivos e Implicaciones del Ecodiseño:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid md:grid-cols-2 gap-6 mt-6"
+  }, ecodesignPrinciples.map(principle => /*#__PURE__*/React.createElement("div", {
+    key: principle.title,
+    className: "bg-emerald-50 dark:bg-gray-700/50 p-5 rounded-lg shadow-md transition-all duration-300 hover:shadow-xl border-l-4 border-emerald-500"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-3xl mr-4 mt-1"
+  }, principle.icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h5", {
+    className: "font-bold text-emerald-800 dark:text-emerald-400"
+  }, principle.title), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-700 dark:text-gray-300 mt-1"
+  }, principle.description), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs italic text-gray-600 dark:text-gray-400 mt-2"
+  }, /*#__PURE__*/React.createElement("strong", null, "Ejemplo:"), " ", principle.example)))))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-10 mb-4"
+  }, "♻️ 2.2.2. El Desafío del Reciclaje: ¿Qué hacemos con los Residuos Electrónicos (RAEE)?"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "Los Residuos de Aparatos Eléctricos y Electrónicos (RAEE o e-waste) son uno de los flujos de residuos de más rápido crecimiento en el mundo. Su correcta gestión es crucial porque contienen materiales tóxicos (mercurio, plomo, cadmio) y a la vez son una \"mina urbana\" de recursos valiosos (oro, plata, cobre)."), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-col lg:flex-row gap-8 mt-6 items-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lg:w-1/2"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Claves para un Reciclaje Efectivo:"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-5 space-y-3 text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", {
+    className: "text-teal-800 dark:text-teal-400"
+  }, "Recogida Selectiva:"), " No mezclar los RAEE con la basura doméstica; depositarlos en puntos limpios o contenedores específicos."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", {
+    className: "text-teal-800 dark:text-teal-400"
+  }, "Proceso Especializado:"), " En las plantas, los aparatos se desmontan de forma segura, se retiran los componentes peligrosos y se separan los materiales para su reciclaje."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", {
+    className: "text-teal-800 dark:text-teal-400"
+  }, "Responsabilidad Ampliada del Productor (RAP):"), " Obliga a los fabricantes a hacerse cargo de la gestión de los residuos de sus productos al final de su vida útil."))), /*#__PURE__*/React.createElement("div", {
+    className: "lg:w-1/2 w-full"
+  }, /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "FhzK5Eq7c7c",
+    title: "Reciclaje de RAEE"
+  }))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-10 mb-4"
+  }, "🐍 2.2.3. Greenwashing: Identificando la Falsa Sostenibilidad"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-4"
+  }, "El \"Greenwashing\" es una estrategia de comunicación engañosa utilizada por empresas, organizaciones o gobiernos, que presentan una imagen de responsabilidad ambiental superior a la real."), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mt-6 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Objetivos del Greenwashing:"), /*#__PURE__*/React.createElement("ol", {
+    className: "list-decimal pl-5 mb-5 text-gray-700 dark:text-gray-300 leading-relaxed text-base"
+  }, /*#__PURE__*/React.createElement("li", null, "Mejorar la imagen corporativa y la reputación de marca."), /*#__PURE__*/React.createElement("li", null, "Captar consumidores que valoran la sostenibilidad."), /*#__PURE__*/React.createElement("li", null, "Desviar la atención de impactos ambientales negativos o prácticas insostenibles."), /*#__PURE__*/React.createElement("li", null, "Obtener ventajas competitivas en el mercado.")), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed font-bold"
+  }, "Criterios para identificar el Greenwashing:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-6"
+  }, greenwashingCriteria.map((item, index) => /*#__PURE__*/React.createElement("div", {
+    key: index,
+    className: "bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 p-4 border-b border-gray-100 dark:border-gray-700 flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mr-3"
+  }, item.icon), /*#__PURE__*/React.createElement("h5", {
+    className: "font-bold text-gray-800 dark:text-gray-100 text-lg leading-tight"
+  }, item.title)), /*#__PURE__*/React.createElement("div", {
+    className: "p-5 flex-grow"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-300"
+  }, item.description)), /*#__PURE__*/React.createElement("div", {
+    className: "bg-gray-50 dark:bg-gray-700/50 p-4 border-t border-gray-100 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-lg mr-2"
+  }, "🔍"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide"
+  }, "Ejemplo"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-700 dark:text-gray-200 mt-1 italic"
+  }, "\"", item.example, "\""))))))), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "Z-y9xXpCQIk",
+    title: "Greenwashing"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "bg-blue-50 dark:bg-gray-700 border-l-4 border-blue-500 rounded-md p-6 mt-8 text-gray-800 dark:text-gray-200 text-base leading-relaxed"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "text-blue-700 dark:text-blue-400 block mb-4 text-lg"
+  }, "ACTIVIDADES DE AUTOEVALUACIÓN"), /*#__PURE__*/React.createElement("div", {
+    className: "mb-6"
+  }, /*#__PURE__*/React.createElement("strong", null, "Pregunta 1:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "Una empresa de tecnología lanza un nuevo portátil promocionándolo como \"sostenible\" porque su embalaje es 100% reciclado. Sin embargo, los componentes internos del portátil están hechos con materiales nuevos que provienen de minas no éticas y el dispositivo no es reparable. ¿Es esta una situación de Greenwashing?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "greenwashing_q",
+    value: "true",
+    onChange: e => setGreenwashingAnswer(e.target.value),
+    checked: greenwashingAnswer === 'true',
+    className: "mr-2"
+  }), "Verdadero"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "greenwashing_q",
+    value: "false",
+    onChange: e => setGreenwashingAnswer(e.target.value),
+    checked: greenwashingAnswer === 'false',
+    className: "mr-2"
+  }), "Falso")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkGreenwashingAnswer,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+  }, "Comprobar Respuesta"), greenwashingFeedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${greenwashingFeedback.color}`
+  }, greenwashingFeedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, "Pregunta 2:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "¿Cuál de los siguientes no es un principio clave del Ecodiseño?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "ecodesign_q",
+    value: "a",
+    onChange: e => setEcodesignAnswer(e.target.value),
+    checked: ecodesignAnswer === 'a',
+    className: "mr-2"
+  }), "A) Maximizar el uso de materiales vírgenes para asegurar la resistencia."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "ecodesign_q",
+    value: "b",
+    onChange: e => setEcodesignAnswer(e.target.value),
+    checked: ecodesignAnswer === 'b',
+    className: "mr-2"
+  }), "B) Extender la vida útil del producto mediante reparabilidad y actualizaciones."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "ecodesign_q",
+    value: "c",
+    onChange: e => setEcodesignAnswer(e.target.value),
+    checked: ecodesignAnswer === 'c',
+    className: "mr-2"
+  }), "C) Facilitar el reciclaje y la reutilización de los materiales al final de su vida útil."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "ecodesign_q",
+    value: "d",
+    onChange: e => setEcodesignAnswer(e.target.value),
+    checked: ecodesignAnswer === 'd',
+    className: "mr-2"
+  }), "D) Optimizar la eficiencia energética durante todas las fases del ciclo de vida.")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkEcodesignAnswer,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+  }, "Comprobar Respuesta"), ecodesignFeedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${ecodesignFeedback.color}`
+  }, ecodesignFeedback.text)))), activeSectionId === 'productos-servicios' && /*#__PURE__*/React.createElement("section", {
+    id: "productos-servicios",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100 mb-5 border-b-2 border-gray-200 dark:border-gray-700 pb-3"
+  }, "2.3. Productos y servicios"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6"
+  }, "En esta sección profundizaremos en cómo los principios del ecodiseño se aplican directamente a los productos y servicios tecnológicos, examinando casos concretos como el ", /*#__PURE__*/React.createElement("strong", null, "Fairphone"), " y la huella ecológica de infraestructuras clave como los centros de datos."), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "2.3.1. Principios del Ecodiseño aplicados a la Informática: el Fairphone"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "El Fairphone es un teléfono móvil diseñado con un fuerte enfoque en el medio ambiente y las personas, sirviendo como un excelente ejemplo de ecodiseño en la tecnología."), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "CHAlqH0CQI0",
+    title: "Fairphone Review"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 my-8"
+  }, fairphonePrinciples.map(principle => /*#__PURE__*/React.createElement("div", {
+    key: principle.title,
+    className: "bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border-t-4 border-blue-500 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-col items-center text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-5xl mb-3"
+  }, principle.icon), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl font-bold text-blue-800 dark:text-blue-300 mb-2"
+  }, principle.title), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400 leading-relaxed"
+  }, principle.description))))), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mt-6 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Recurso: ¿De dónde surgen los materiales con que está hecho tu móvil?"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400"
+  }, "Activa los subtítulos en español si te resulta difícil entender el inglés."), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "vmtaWQxBYFk",
+    title: "Materiales del móvil"
+  }), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-10 mb-4"
+  }, "2.3.2. Data Centers y Huella Ecológica"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6"
+  }, "Los centros de datos son la columna vertebral de la era digital, pero su rápido crecimiento implica un impacto ambiental considerable."), /*#__PURE__*/React.createElement("div", {
+    className: "my-8 p-6 bg-gray-100 dark:bg-gray-900/50 rounded-xl shadow-inner border border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-center text-gray-800 dark:text-gray-200 mb-4"
+  }, "Flujos de un Centro de Datos Típico"), /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 400 250",
+    className: "w-full h-auto max-w-2xl mx-auto"
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("marker", {
+    id: "arrow-in",
+    viewBox: "0 0 10 10",
+    refX: "8",
+    refY: "5",
+    markerWidth: "6",
+    markerHeight: "6",
+    orient: "auto-start-reverse"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M 0 0 L 10 5 L 0 10 z",
+    className: "fill-current text-green-500"
+  })), /*#__PURE__*/React.createElement("marker", {
+    id: "arrow-out",
+    viewBox: "0 0 10 10",
+    refX: "8",
+    refY: "5",
+    markerWidth: "6",
+    markerHeight: "6",
+    orient: "auto-start-reverse"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M 0 0 L 10 5 L 0 10 z",
+    className: "fill-current text-red-500"
+  }))), /*#__PURE__*/React.createElement("rect", {
+    x: "125",
+    y: "75",
+    width: "150",
+    height: "100",
+    rx: "10",
+    className: "fill-current text-blue-100 dark:text-blue-800/50 stroke-current text-blue-500 dark:text-blue-400",
+    strokeWidth: "2"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "200",
+    y: "110",
+    textAnchor: "middle",
+    className: "font-bold text-lg fill-current text-blue-800 dark:text-blue-200"
+  }, "Data Center"), /*#__PURE__*/React.createElement("text", {
+    x: "200",
+    y: "145",
+    textAnchor: "middle",
+    className: "text-4xl"
+  }, "🗄️"), /*#__PURE__*/React.createElement("path", {
+    d: "M 50 50 L 120 90",
+    className: "stroke-current text-green-500",
+    strokeWidth: "2",
+    markerEnd: "url(#arrow-in)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "50",
+    y: "40",
+    textAnchor: "middle",
+    className: "font-semibold text-sm fill-current text-gray-700 dark:text-gray-300"
+  }, "⚡ Energía"), /*#__PURE__*/React.createElement("text", {
+    x: "50",
+    y: "55",
+    textAnchor: "middle",
+    className: "text-xs fill-current text-gray-500 dark:text-gray-400"
+  }, "(Electricidad)"), /*#__PURE__*/React.createElement("path", {
+    d: "M 50 200 L 120 160",
+    className: "stroke-current text-green-500",
+    strokeWidth: "2",
+    markerEnd: "url(#arrow-in)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "50",
+    y: "215",
+    textAnchor: "middle",
+    className: "font-semibold text-sm fill-current text-gray-700 dark:text-gray-300"
+  }, "💧 Agua"), /*#__PURE__*/React.createElement("text", {
+    x: "50",
+    y: "230",
+    textAnchor: "middle",
+    className: "text-xs fill-current text-gray-500 dark:text-gray-400"
+  }, "(Refrigeración)"), /*#__PURE__*/React.createElement("path", {
+    d: "M 280 90 L 350 50",
+    className: "stroke-current text-red-500",
+    strokeWidth: "2",
+    markerEnd: "url(#arrow-out)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "350",
+    y: "40",
+    textAnchor: "middle",
+    className: "font-semibold text-sm fill-current text-gray-700 dark:text-gray-300"
+  }, "🔥 Calor Disipado"), /*#__PURE__*/React.createElement("path", {
+    d: "M 280 160 L 350 200",
+    className: "stroke-current text-red-500",
+    strokeWidth: "2",
+    markerEnd: "url(#arrow-out)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "350",
+    y: "215",
+    textAnchor: "middle",
+    className: "font-semibold text-sm fill-current text-gray-700 dark:text-gray-300"
+  }, "🗑️ E-Waste"), /*#__PURE__*/React.createElement("path", {
+    d: "M 200 70 L 200 20",
+    className: "stroke-current text-red-500",
+    strokeWidth: "2",
+    markerEnd: "url(#arrow-out)"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: "200",
+    y: "15",
+    textAnchor: "middle",
+    className: "font-semibold text-sm fill-current text-gray-700 dark:text-gray-300"
+  }, "💨 Emisiones GEI"))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 gap-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-t-4 border-yellow-400"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mr-4"
+  }, "⚡"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl font-bold text-yellow-600 dark:text-yellow-400"
+  }, "Consumo Energético Masivo"), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-sm text-gray-600 dark:text-gray-300"
+  }, "Consumen enormes cantidades de electricidad para alimentar servidores y, sobre todo, para la refrigeración.")))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-t-4 border-blue-400"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mr-4"
+  }, "💧"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl font-bold text-blue-600 dark:text-blue-400"
+  }, "Uso Intensivo de Agua"), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-sm text-gray-600 dark:text-gray-300"
+  }, "Muchos sistemas de refrigeración dependen del agua. La IA, con su alta demanda de proceso, ha disparado este consumo.")))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-t-4 border-gray-400"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mr-4"
+  }, "💨"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl font-bold text-gray-600 dark:text-gray-300"
+  }, "Emisiones de GEI"), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-sm text-gray-600 dark:text-gray-300"
+  }, "La huella de carbono depende de si la energía viene de combustibles fósiles. La transición a renovables es clave.")))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border-t-4 border-red-400"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-start"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-4xl mr-4"
+  }, "🖥️"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl font-bold text-red-600 dark:text-red-400"
+  }, "Generación de E-waste"), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-sm text-gray-600 dark:text-gray-300"
+  }, "El hardware se renueva constantemente para mantener la eficiencia, generando toneladas de residuos electrónicos."))))), /*#__PURE__*/React.createElement("h4", {
+    className: "text-xl text-gray-700 dark:text-gray-300 mt-10 mb-3 pl-3 border-l-4 border-emerald-500"
+  }, "Recurso: ¿Complican las exigencias de la IA la sostenibilidad de los datacenters?"), /*#__PURE__*/React.createElement(YouTubeEmbed, {
+    videoId: "92OYFf1J8_Y",
+    title: "IA y Datacenters"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "bg-blue-50 dark:bg-gray-700 border-l-4 border-blue-500 rounded-md p-6 mt-8 text-gray-800 dark:text-gray-200 text-base leading-relaxed"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "text-blue-700 dark:text-blue-400 block mb-4 text-lg"
+  }, "ACTIVIDADES DE AUTOEVALUACIÓN"), /*#__PURE__*/React.createElement("div", {
+    className: "mb-6"
+  }, /*#__PURE__*/React.createElement("strong", null, "Pregunta 1:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "Según la información sobre Fairphone, ¿cuál de las siguientes características contribuye a extender la vida útil del teléfono?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "fairphone_q1",
+    value: "a",
+    onChange: e => setFairphoneQ1Answer(e.target.value),
+    checked: fairphoneQ1Answer === 'a',
+    className: "mr-2"
+  }), "A) Utiliza plásticos reciclados en su carcasa."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "fairphone_q1",
+    value: "b",
+    onChange: e => setFairphoneQ1Answer(e.target.value),
+    checked: fairphoneQ1Answer === 'b',
+    className: "mr-2"
+  }), "B) Permite reemplazar fácilmente componentes como la pantalla o la batería."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "fairphone_q1",
+    value: "c",
+    onChange: e => setFairphoneQ1Answer(e.target.value),
+    checked: fairphoneQ1Answer === 'c',
+    className: "mr-2"
+  }), "C) Su proceso de fabricación consume menos agua."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "fairphone_q1",
+    value: "d",
+    onChange: e => setFairphoneQ1Answer(e.target.value),
+    checked: fairphoneQ1Answer === 'd',
+    className: "mr-2"
+  }), "D) Se preocupa por los salarios justos de los trabajadores.")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkFairphoneQuestion1,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+  }, "Comprobar Respuesta"), fairphoneQ1Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${fairphoneQ1Feedback.color}`
+  }, fairphoneQ1Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, "Pregunta 2:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "Los centros de datos consumen grandes cantidades de", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-36 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: datacenterQ2Blank1,
+    onChange: e => setDatacenterQ2Blank1(e.target.value)
+  }), ' ', "para su funcionamiento y refrigeración, lo que contribuye a las emisiones de", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-44 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: datacenterQ2Blank2,
+    onChange: e => setDatacenterQ2Blank2(e.target.value)
+  }), ' ', "a la atmósfera."), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkDatacenterQuestion2,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+  }, "Comprobar Respuesta"), datacenterQ2Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${datacenterQ2Feedback.color}`
+  }, datacenterQ2Feedback.text)))), activeSectionId === 'evaluar-sostenibilidad' && /*#__PURE__*/React.createElement("section", {
+    id: "evaluar-sostenibilidad",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100 mb-5 border-b-2 border-gray-200 dark:border-gray-700 pb-3"
+  }, "2.4. Evaluar la Sostenibilidad: Entendiendo la sostenibilidad real"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed mb-6"
+  }, "Para asegurarnos de que lo \"verde\" es realmente verde y no solo marketing, necesitamos herramientas claras para evaluar el compromiso ambiental y social."), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "2.4.1. Certificaciones y Normativa: Los \"Sellos de Calidad\" Sostenibles"), /*#__PURE__*/React.createElement("div", {
+    className: "overflow-x-auto rounded-lg shadow-md mb-8"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full border-collapse bg-white dark:bg-gray-800 text-sm"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
+    className: "bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+  }, /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "Tipo de Certificación"), /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "Descripción"), /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "Ejemplos Clave (con foco en TI)"))), /*#__PURE__*/React.createElement("tbody", {
+    className: "text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top font-semibold text-teal-800 dark:text-teal-400"
+  }, "Generales"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, "Certifican sistemas de gestión ambiental o prácticas éticas en general."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, /*#__PURE__*/React.createElement("strong", null, "ISO 14001:"), " Gestión ambiental de la empresa.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "Ecolabel:"), " Productos de bajo impacto ambiental.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "Fair Trade:"), " Condiciones laborales justas y sostenibilidad.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top font-semibold text-teal-800 dark:text-teal-400"
+  }, "Específicas en Informática"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, "Diseñadas para evaluar productos y procesos tecnológicos."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, /*#__PURE__*/React.createElement("strong", null, "EPEAT:"), " Registro de electrónica sostenible.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "ENERGY STAR:"), " Eficiencia energética.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "TCO Certified:"), " Sostenibilidad integral en productos TI.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "RoHS:"), " Restricción de sustancias peligrosas.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "WEEE:"), " Gestión de residuos electrónicos (RAEE).")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top font-semibold text-teal-800 dark:text-teal-400"
+  }, "Normativa Legal"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, "Leyes de obligado cumplimiento para empresas."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 align-top"
+  }, "Regulación de residuos electrónicos, sustancias peligrosas y eficiencia energética."))))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "2.4.2. Indicadores de Desempeño (KPIs): Midiendo el Impacto Real"), /*#__PURE__*/React.createElement("div", {
+    className: "overflow-x-auto rounded-lg shadow-md mb-8"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full border-collapse bg-white dark:bg-gray-800 text-sm"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
+    className: "bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+  }, /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "Indicador (KPI)"), /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "¿Qué Mide?"), /*#__PURE__*/React.createElement("th", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 text-left font-semibold"
+  }, "Aplicación en Informática"))), /*#__PURE__*/React.createElement("tbody", {
+    className: "text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "Huella de Carbono"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Emisiones de gases de efecto invernadero (CO2e)."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Energía consumida por servidores, transporte de componentes, ciclo de vida de un smartphone.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "Huella Hídrica"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Consumo total de agua dulce."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Agua para la refrigeración de centros de datos.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "Generación de Residuos"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Cantidad y gestión de residuos electrónicos (e-waste/RAEE)."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Toneladas de PCs y móviles desechados anualmente.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "Consumo Energético (PUE)"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Eficiencia energética de un centro de datos.", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("code", null, "PUE = Energía Total / Energía Equipos TI")), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Un PUE cercano a 1.0 es ideal; mide cuánta energía se pierde en infraestructura no computacional.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "Reparabilidad/Modularidad"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Facilidad para reparar o actualizar un producto."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Diseño de dispositivos que pueden ser reparados en lugar de desechados.")), /*#__PURE__*/React.createElement("tr", {
+    className: "even:bg-gray-50 dark:even:bg-gray-700/50"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3 font-semibold text-teal-800 dark:text-teal-400"
+  }, "% Materiales Reciclados"), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Proporción de materiales reciclados/renovables en la fabricación."), /*#__PURE__*/React.createElement("td", {
+    className: "border border-gray-300 dark:border-gray-600 p-3"
+  }, "Uso de plásticos o metales reciclados en la producción de hardware."))))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "2.4.3. Organismos, Consultoras y Agencias"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-6 p-5 bg-blue-50 dark:bg-gray-700 border-l-4 border-cyan-600 rounded-lg space-y-3 text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Organismos Internacionales:"), " ONU (PNUMA, ODS) y Comisión Europea."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Agencias de Certificación y Normalización:"), " ISO (ISO 14001) e IEC."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Consultoras de Sostenibilidad:"), " Asesoran en estrategias sostenibles y análisis de ciclo de vida."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Agencias de Calificación ESG:"), " Evalúan criterios ambientales, sociales y de gobernanza (MSCI, Sustainalytics, CDP).")), /*#__PURE__*/React.createElement("div", {
+    className: "bg-blue-50 dark:bg-gray-700 border-l-4 border-blue-500 rounded-md p-6 mt-8 text-gray-800 dark:text-gray-200 text-base leading-relaxed"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "text-blue-700 dark:text-blue-400 block mb-4 text-lg"
+  }, "ACTIVIDADES DE AUTOEVALUACIÓN (Sección 2.4)"), /*#__PURE__*/React.createElement("div", {
+    className: "mb-6"
+  }, /*#__PURE__*/React.createElement("strong", null, "Pregunta 1:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "¿Cuál de las siguientes certificaciones se enfoca específicamente en la evaluación de la sostenibilidad de productos electrónicos?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "evalsust_q1",
+    value: "a",
+    onChange: e => setEvalSustQ1Answer(e.target.value),
+    checked: evalSustQ1Answer === 'a',
+    className: "mr-2"
+  }), "A) EPEAT"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "evalsust_q1",
+    value: "b",
+    onChange: e => setEvalSustQ1Answer(e.target.value),
+    checked: evalSustQ1Answer === 'b',
+    className: "mr-2"
+  }), "B) ISO 14001"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "evalsust_q1",
+    value: "c",
+    onChange: e => setEvalSustQ1Answer(e.target.value),
+    checked: evalSustQ1Answer === 'c',
+    className: "mr-2"
+  }), "C) Fair Trade"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "evalsust_q1",
+    value: "d",
+    onChange: e => setEvalSustQ1Answer(e.target.value),
+    checked: evalSustQ1Answer === 'd',
+    className: "mr-2"
+  }), "D) ENERGY STAR")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkEvalSustQuestion1,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+  }, "Comprobar Respuesta"), evalSustQ1Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${evalSustQ1Feedback.color}`
+  }, evalSustQ1Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, "Pregunta 2:"), /*#__PURE__*/React.createElement("p", {
+    className: "my-2"
+  }, "El KPI conocido como la", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: evalSustQ2Blank1,
+    onChange: e => setEvalSustQ2Blank1(e.target.value)
+  }), ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: evalSustQ2Blank2,
+    onChange: e => setEvalSustQ2Blank2(e.target.value)
+  }), ' ', "mide el consumo total de agua dulce asociado a un producto o proceso."), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkEvalSustQuestion2,
+    className: "mt-3 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+  }, "Comprobar Respuesta"), evalSustQ2Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold ${evalSustQ2Feedback.color}`
+  }, evalSustQ2Feedback.text)))), activeSectionId === 'autoevaluacion' && /*#__PURE__*/React.createElement("section", {
+    id: "autoevaluacion",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100 mb-4 border-b-2 border-gray-200 dark:border-gray-700 pb-3"
+  }, "Autoevaluación: Pon a prueba tus conocimientos"), /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 mb-6"
+  }, "¡Es hora de comprobar cuánto has aprendido! Responde a las siguientes 10 preguntas basadas en el contenido de esta unidad."), /*#__PURE__*/React.createElement("div", {
+    className: "bg-blue-50 dark:bg-gray-700/60 border-l-4 border-blue-500 rounded-md p-6 space-y-8 text-gray-800 dark:text-gray-200"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 1 (Opción Múltiple):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "¿Cuál es el principal objetivo del Ecodiseño?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q1",
+    value: "a",
+    onChange: e => setAutoevalQ1Answer(e.target.value),
+    checked: autoevalQ1Answer === 'a',
+    className: "mr-2"
+  }), "A) Minimizar costes de producción, sin importar el impacto ambiental."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q1",
+    value: "b",
+    onChange: e => setAutoevalQ1Answer(e.target.value),
+    checked: autoevalQ1Answer === 'b',
+    className: "mr-2"
+  }), "B) Integrar variables ambientales en el diseño para reducir el impacto a lo largo del ciclo de vida."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q1",
+    value: "c",
+    onChange: e => setAutoevalQ1Answer(e.target.value),
+    checked: autoevalQ1Answer === 'c',
+    className: "mr-2"
+  }), "C) Promocionar productos como \"verdes\" sin necesidad de certificaciones."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q1",
+    value: "d",
+    onChange: e => setAutoevalQ1Answer(e.target.value),
+    checked: autoevalQ1Answer === 'd',
+    className: "mr-2"
+  }), "D) Aumentar la obsolescencia programada para fomentar el consumo.")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion1,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ1Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ1Feedback.color}`
+  }, autoevalQ1Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 2 (Verdadero/Falso):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "La directiva RoHS (Restriction of Hazardous Substances) es una certificación voluntaria que las empresas pueden elegir aplicar o no."), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q2",
+    value: "true",
+    onChange: e => setAutoevalQ2Answer(e.target.value),
+    checked: autoevalQ2Answer === 'true',
+    className: "mr-2"
+  }), "Verdadero"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q2",
+    value: "false",
+    onChange: e => setAutoevalQ2Answer(e.target.value),
+    checked: autoevalQ2Answer === 'false',
+    className: "mr-2"
+  }), "Falso")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion2,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ2Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ2Feedback.color}`
+  }, autoevalQ2Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 3 (Rellenar Espacios):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "El índice", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ3Blank1,
+    onChange: e => setAutoevalQ3Blank1(e.target.value)
+  }), ' ', "mide la eficiencia energética de un centro de datos, y un valor cercano a", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-20 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ3Blank2,
+    onChange: e => setAutoevalQ3Blank2(e.target.value)
+  }), ' ', "indica una mayor eficiencia."), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion3,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ3Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ3Feedback.color}`
+  }, autoevalQ3Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 4 (Opción Múltiple):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "¿Qué concepto describe la práctica de una empresa que se presenta como \"verde\" sin un compromiso real con la sostenibilidad?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q4",
+    value: "a",
+    onChange: e => setAutoevalQ4Answer(e.target.value),
+    checked: autoevalQ4Answer === 'a',
+    className: "mr-2"
+  }), "A) Ecodiseño"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q4",
+    value: "b",
+    onChange: e => setAutoevalQ4Answer(e.target.value),
+    checked: autoevalQ4Answer === 'b',
+    className: "mr-2"
+  }), "B) Economía Circular"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q4",
+    value: "c",
+    onChange: e => setAutoevalQ4Answer(e.target.value),
+    checked: autoevalQ4Answer === 'c',
+    className: "mr-2"
+  }), "C) Greenwashing"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q4",
+    value: "d",
+    onChange: e => setAutoevalQ4Answer(e.target.value),
+    checked: autoevalQ4Answer === 'd',
+    className: "mr-2"
+  }), "D) Sostenibilidad 3.0")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion4,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ4Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ4Feedback.color}`
+  }, autoevalQ4Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 5 (Verdadero/Falso):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "El modelo de economía lineal se caracteriza por la reutilización constante de los materiales en un ciclo cerrado."), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q5",
+    value: "true",
+    onChange: e => setAutoevalQ5Answer(e.target.value),
+    checked: autoevalQ5Answer === 'true',
+    className: "mr-2"
+  }), "Verdadero"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q5",
+    value: "false",
+    onChange: e => setAutoevalQ5Answer(e.target.value),
+    checked: autoevalQ5Answer === 'false',
+    className: "mr-2"
+  }), "Falso")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion5,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ5Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ5Feedback.color}`
+  }, autoevalQ5Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 6 (Rellenar Espacios):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "La", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ6Blank1,
+    onChange: e => setAutoevalQ6Blank1(e.target.value)
+  }), ' ', "de", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ6Blank2,
+    onChange: e => setAutoevalQ6Blank2(e.target.value)
+  }), ' ', "mide las emisiones de gases de efecto invernadero generadas por una actividad o producto."), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion6,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ6Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ6Feedback.color}`
+  }, autoevalQ6Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 7 (Opción Múltiple):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "¿Qué organismo internacional establece los Objetivos de Desarrollo Sostenible (ODS)?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q7",
+    value: "a",
+    onChange: e => setAutoevalQ7Answer(e.target.value),
+    checked: autoevalQ7Answer === 'a',
+    className: "mr-2"
+  }), "A) TCO Certified"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q7",
+    value: "b",
+    onChange: e => setAutoevalQ7Answer(e.target.value),
+    checked: autoevalQ7Answer === 'b',
+    className: "mr-2"
+  }), "B) ISO"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q7",
+    value: "c",
+    onChange: e => setAutoevalQ7Answer(e.target.value),
+    checked: autoevalQ7Answer === 'c',
+    className: "mr-2"
+  }), "C) Fairphone"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q7",
+    value: "d",
+    onChange: e => setAutoevalQ7Answer(e.target.value),
+    checked: autoevalQ7Answer === 'd',
+    className: "mr-2"
+  }), "D) ONU")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion7,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ7Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ7Feedback.color}`
+  }, autoevalQ7Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 8 (Verdadero/Falso):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "El Club de Roma, en su informe \"Los Límites del Crecimiento\", predijo el fin del mundo para una fecha específica."), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q8",
+    value: "true",
+    onChange: e => setAutoevalQ8Answer(e.target.value),
+    checked: autoevalQ8Answer === 'true',
+    className: "mr-2"
+  }), "Verdadero"), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q8",
+    value: "false",
+    onChange: e => setAutoevalQ8Answer(e.target.value),
+    checked: autoevalQ8Answer === 'false',
+    className: "mr-2"
+  }), "Falso")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion8,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ8Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ8Feedback.color}`
+  }, autoevalQ8Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 9 (Opción Múltiple):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "¿Cuál de los siguientes no es un impacto ambiental significativo de los centros de datos?"), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-1 text-sm sm:text-base"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q9",
+    value: "a",
+    onChange: e => setAutoevalQ9Answer(e.target.value),
+    checked: autoevalQ9Answer === 'a',
+    className: "mr-2"
+  }), "A) Consumo energético masivo."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q9",
+    value: "b",
+    onChange: e => setAutoevalQ9Answer(e.target.value),
+    checked: autoevalQ9Answer === 'b',
+    className: "mr-2"
+  }), "B) Uso intensivo de agua para refrigeración."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q9",
+    value: "c",
+    onChange: e => setAutoevalQ9Answer(e.target.value),
+    checked: autoevalQ9Answer === 'c',
+    className: "mr-2"
+  }), "C) Generación de residuos electrónicos."), /*#__PURE__*/React.createElement("label", {
+    className: "block cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "radio",
+    name: "autoeval_q9",
+    value: "d",
+    onChange: e => setAutoevalQ9Answer(e.target.value),
+    checked: autoevalQ9Answer === 'd',
+    className: "mr-2"
+  }), "D) Aumento directo de la población mundial.")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion9,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ9Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ9Feedback.color}`
+  }, autoevalQ9Feedback.text)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "text-lg font-bold text-blue-700 dark:text-blue-400 mb-2"
+  }, "Pregunta 10 (Rellenar Espacios):"), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, "El Fairphone se destaca por su fácil", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-36 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ10Blank1,
+    onChange: e => setAutoevalQ10Blank1(e.target.value)
+  }), ' ', "y su diseño", ' ', /*#__PURE__*/React.createElement("input", {
+    type: "text",
+    className: "w-32 p-1.5 mx-1 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 rounded-md text-sm",
+    value: autoevalQ10Blank2,
+    onChange: e => setAutoevalQ10Blank2(e.target.value)
+  }), ", que permite a los usuarios reemplazar piezas por sí mismos."), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: checkAutoevalQuestion10,
+    className: "mt-3 px-4 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+  }, "Comprobar Respuesta"), autoevalQ10Feedback.text && /*#__PURE__*/React.createElement("p", {
+    className: `mt-2 font-bold text-sm ${autoevalQ10Feedback.color}`
+  }, autoevalQ10Feedback.text)))), activeSectionId === 'actividad-evaluable' && /*#__PURE__*/React.createElement("section", {
+    id: "actividad-evaluable",
+    className: "bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 sm:p-8 mb-8 max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "border-b-2 border-gray-200 dark:border-gray-700 pb-4 mb-6"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 mb-2"
+  }, "Práctica evaluable · RA4 y RA5"), /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-bold text-gray-800 dark:text-gray-100"
+  }, "Reto 2: «PC sostenible con presupuesto cerrado»")), /*#__PURE__*/React.createElement("div", {
+    className: "mb-8 space-y-3 text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, /*#__PURE__*/React.createElement("p", null, "Como futuros técnicos informáticos, no basta con conocer la teoría sobre ecodiseño y economía circular: tendréis que tomar decisiones reales con ", /*#__PURE__*/React.createElement("strong", null, "presupuestos limitados"), " y enfrentaros al marketing engañoso (", /*#__PURE__*/React.createElement("em", null, "Greenwashing"), ") del mercado actual."), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("strong", null, "Objetivo:"), " configurar un PC de sobremesa funcional y compatible maximizando los criterios de sostenibilidad sin superar un ", /*#__PURE__*/React.createElement("strong", null, "techo presupuestario fijo"), ". Deberás elegir uno de estos dos perfiles de cliente:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-300 dark:border-emerald-700 flex items-center justify-between"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-emerald-900 dark:text-emerald-300"
+  }, "💻 Perfil A: Ofimática / desarrollo"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-300"
+  }, "Uso diario, programación, navegación y bajo consumo.")), /*#__PURE__*/React.createElement("span", {
+    className: "text-xl font-extrabold text-emerald-700 dark:text-emerald-400 whitespace-nowrap ml-3"
+  }, "Máx. 700 €")), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-700 flex items-center justify-between"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-blue-900 dark:text-blue-300"
+  }, "🎮 Perfil B: Edición / gaming 1080p"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-300"
+  }, "Carga gráfica dedicada (1080p) equilibrando rendimiento y eficiencia.")), /*#__PURE__*/React.createElement("span", {
+    className: "text-xl font-extrabold text-blue-700 dark:text-blue-400 whitespace-nowrap ml-3"
+  }, "Máx. 1.100 €"))), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 text-sm text-sky-950 dark:text-sky-200"
+  }, /*#__PURE__*/React.createElement("strong", null, "💡 Nota sobre el mercado actual:"), " debido a la fuerte subida de precios en memorias RAM y SSD provocada por la demanda de los centros de datos de IA (conectado directamente con el apartado 2.3.2), el presupuesto está ajustado a propósito para fomentar la ", /*#__PURE__*/React.createElement("strong", null, "economía circular"), ". Se recomienda valorar plataformas ", /*#__PURE__*/React.createElement("strong", null, "DDR4"), " y combinar piezas nuevas con ", /*#__PURE__*/React.createElement("strong", null, "componentes reacondicionados o de segunda mano"), " (PcComponentes Reacondicionados, Back Market, CeX, etc.) para cumplir el tope sin renunciar a la calidad.")), /*#__PURE__*/React.createElement("div", {
+    className: "mb-10"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "🚦"), " Reglas de uso de la inteligencia artificial en este reto"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400 mb-4"
+  }, "Esta práctica divide explícitamente cuándo puedes apoyarte en la IA para agilizar la búsqueda y cuándo debes trabajar con tu propio criterio y verificación real."), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-3 gap-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border-2 border-emerald-400 dark:border-emerald-700"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2 mb-2"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-600 text-white"
+  }, "🟢 Con IA"), /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-emerald-900 dark:text-emerald-200 text-sm"
+  }, "Fase 1: Exploración")), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs sm:text-sm text-emerald-900/90 dark:text-emerald-100/90"
+  }, /*#__PURE__*/React.createElement("strong", null, "Recomendado."), " Usa la IA para comparar candidatos, filtrar por certificaciones y detectar opciones reacondicionadas. Deberás documentar tu uso.")), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-400 dark:border-amber-700"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2 mb-2"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-600 text-white"
+  }, "🟡 Sin IA"), /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-amber-900 dark:text-amber-200 text-sm"
+  }, "Fase 2: Auditoría real")), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs sm:text-sm text-amber-900/90 dark:text-amber-100/90"
+  }, /*#__PURE__*/React.createElement("strong", null, "Verificación directa."), " Comprueba stock, precios reales, compatibilidad técnica, capturas de componentes y detecta un caso real de ", /*#__PURE__*/React.createElement("em", null, "Greenwashing"), ".")), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-rose-50 dark:bg-rose-900/20 border-2 border-rose-400 dark:border-rose-700"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2 mb-2"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-600 text-white"
+  }, "🔴 Sin IA"), /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-rose-900 dark:text-rose-200 text-sm"
+  }, "Fase 3: Decisiones")), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs sm:text-sm text-rose-900/90 dark:text-rose-100/90"
+  }, /*#__PURE__*/React.createElement("strong", null, "Trabajo 100% personal."), " Documenta tus 3 dilemas reales (", /*#__PURE__*/React.createElement("em", null, "trade-offs"), "), resuelve el escenario imprevisto y audita tu uso de la IA en el PDF.")))), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-8"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl border-2 border-emerald-400 dark:border-emerald-700 overflow-hidden shadow-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-emerald-600 dark:bg-emerald-800 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "🤖"), " Fase 1: Exploración y cribado de componentes"), /*#__PURE__*/React.createElement("span", {
+    className: "px-3 py-1 rounded-full bg-white text-emerald-800 text-xs font-extrabold tracking-wide"
+  }, "🟢 Permitido y recomendado usar IA")), /*#__PURE__*/React.createElement("div", {
+    className: "p-6 bg-white dark:bg-gray-800 space-y-4"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "Investiga y preselecciona al menos ", /*#__PURE__*/React.createElement("strong", null, "2 o 3 modelos candidatos"), " para cada uno de los ", /*#__PURE__*/React.createElement("strong", null, "8 componentes clave"), " del PC:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm"
+  }, ['1. Placa base', '2. Procesador (CPU)', '3. Memoria RAM', '4. Almacenamiento (SSD/HDD)', '5. Fuente de alimentación', '6. Tarjeta gráfica (GPU)*', '7. Caja / gabinete', '8. Refrigeración (cooler/vent.)'].map(comp => /*#__PURE__*/React.createElement("div", {
+    key: comp,
+    className: "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-200 px-3 py-2 rounded-lg font-medium border border-emerald-200 dark:border-emerald-800"
+  }, comp))), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-gray-500 dark:text-gray-400 italic"
+  }, "*Si eliges el perfil de ofimática/desarrollo con gráficos integrados, sustituye la GPU dedicada por un monitor con certificación EPEAT/TCO o periféricos sostenibles para mantener 8 elementos."), /*#__PURE__*/React.createElement("div", {
+    className: "bg-emerald-50/70 dark:bg-gray-700/50 p-4 rounded-xl border-l-4 border-emerald-500"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-emerald-900 dark:text-emerald-300 text-sm mb-2"
+  }, "¿Cómo debes usar la IA en esta fase?"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1.5"
+  }, /*#__PURE__*/React.createElement("li", null, "Pídele ayuda para localizar y comparar candidatos filtrando por bajo TDP/consumo, certificaciones reales (", /*#__PURE__*/React.createElement("em", null, "80 Plus Gold/Platinum, EPEAT, TCO Certified, ENERGY STAR, RoHS"), "), materiales reciclados o facilidad de reparación/actualización."), /*#__PURE__*/React.createElement("li", null, "Consúltale qué piezas tienen mejor recorrido en el ", /*#__PURE__*/React.createElement("strong", null, "mercado de reacondicionados o segunda mano"), " para alargar su vida útil (economía circular)."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Evidencia obligatoria:"), " guarda el ", /*#__PURE__*/React.createElement("strong", null, "enlace compartido a la conversación"), " con la IA para incluirlo junto a un breve resumen en la sección de ", /*#__PURE__*/React.createElement("strong", null, "Registro y supervisión del uso de la IA"), " del PDF (no vuelques la conversación completa)."))))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl border-2 border-amber-400 dark:border-amber-700 overflow-hidden shadow-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-amber-500 dark:bg-amber-700 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "🔎"), " Fase 2: Auditoría de realidad y caza de Greenwashing"), /*#__PURE__*/React.createElement("span", {
+    className: "px-3 py-1 rounded-full bg-white text-amber-800 text-xs font-extrabold tracking-wide"
+  }, "🟡 Sin IA · Verificación directa")), /*#__PURE__*/React.createElement("div", {
+    className: "p-6 bg-white dark:bg-gray-800 space-y-5"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "La IA suele equivocarse con precios actuales, stock o incompatibilidades de hardware. Ahora te toca ", /*#__PURE__*/React.createElement("strong", null, "verificar el mercado real"), " sin delegar la selección:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 gap-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-amber-50/70 dark:bg-gray-700/50 border-l-4 border-amber-500"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-amber-900 dark:text-amber-300 mb-2"
+  }, "🧾 2.1. Presupuesto verificable"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1.5"
+  }, /*#__PURE__*/React.createElement("li", null, "Verifica compatibilidad técnica real (socket CPU/placa, tipo de RAM, formato de caja, potencia de fuente)."), /*#__PURE__*/React.createElement("li", null, "Ajusta la suma total al tope elegido (", /*#__PURE__*/React.createElement("strong", null, "≤ 700 €"), " o ", /*#__PURE__*/React.createElement("strong", null, "≤ 1.100 €"), ") creando ", /*#__PURE__*/React.createElement("strong", null, "tu propia tabla"), " directamente en el documento."), /*#__PURE__*/React.createElement("li", null, "Incluye ", /*#__PURE__*/React.createElement("strong", null, "enlace directo activo"), " y ", /*#__PURE__*/React.createElement("strong", null, "captura de pantalla de la ficha/imagen del componente"), " (donde se vea producto, precio y fecha) de cada uno de los 8 elementos en tiendas reales o plataformas de reacondicionados."))), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-amber-50/70 dark:bg-gray-700/50 border-l-4 border-amber-500"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-amber-900 dark:text-amber-300 mb-2"
+  }, "🐍 2.2. Caza de Greenwashing"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1.5"
+  }, /*#__PURE__*/React.createElement("li", null, "Localiza ", /*#__PURE__*/React.createElement("strong", null, "1 componente que hayas descartado"), " por presentar marketing ambiental engañoso (ej. «eco-friendly» sin pruebas, sellos inventados o presumir de RoHS como si fuera un extra)."), /*#__PURE__*/React.createElement("li", null, "Adjunta una ", /*#__PURE__*/React.createElement("strong", null, "captura de pantalla de la imagen/ficha del componente"), " resaltando el reclamo."), /*#__PURE__*/React.createElement("li", null, "Indica qué criterio(s) exactos del apartado ", /*#__PURE__*/React.createElement("strong", null, "2.2.3"), " incumple.")))), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-amber-100/80 dark:bg-amber-900/30 border border-amber-400 dark:border-amber-700 text-sm text-amber-950 dark:text-amber-200"
+  }, /*#__PURE__*/React.createElement("strong", null, "📌 Aclaración importante sobre tablas y capturas:"), " todas las tablas del documento (presupuesto, comparativas, etc.) deben estar ", /*#__PURE__*/React.createElement("strong", null, "creadas directamente por ti"), " en el procesador de textos. ", /*#__PURE__*/React.createElement("strong", null, "No se admiten capturas de pantalla de tablas generadas por la IA"), "; las capturas del documento deben ser únicamente de imágenes/fichas reales de los componentes en las tiendas."))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl border-2 border-rose-400 dark:border-rose-700 overflow-hidden shadow-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-rose-600 dark:bg-rose-800 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "🧠"), " Fase 3: Toma de decisiones y defensa escrita (en el PDF)"), /*#__PURE__*/React.createElement("span", {
+    className: "px-3 py-1 rounded-full bg-white text-rose-800 text-xs font-extrabold tracking-wide"
+  }, "🔴 Prohibido usar IA · Criterio propio")), /*#__PURE__*/React.createElement("div", {
+    className: "p-6 bg-white dark:bg-gray-800 space-y-5"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "No te pedimos ocho párrafos teóricos repetitivos. Todo tu criterio profesional quedará recogido en el propio PDF demostrando ", /*#__PURE__*/React.createElement("strong", null, "cómo piensas y decides como técnico"), " cuando el presupuesto aprieta."), /*#__PURE__*/React.createElement("div", {
+    className: "p-5 rounded-xl bg-rose-50/70 dark:bg-gray-700/50 border-l-4 border-rose-500"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-rose-900 dark:text-rose-300 text-lg mb-2"
+  }, "⚖️ 3.1. Diario de 3 sacrificios (trade-offs)"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-700 dark:text-gray-300 mb-3"
+  }, "Con un presupuesto cerrado es imposible que todo sea perfecto. Redacta con tus propias palabras ", /*#__PURE__*/React.createElement("strong", null, "3 conflictos reales"), " que hayas tenido que resolver durante la configuración, citando los modelos y precios exactos de tu tabla."), /*#__PURE__*/React.createElement("div", {
+    className: "bg-white dark:bg-gray-800 p-4 rounded-lg border border-rose-200 dark:border-rose-800 text-sm text-gray-700 dark:text-gray-300 italic"
+  }, /*#__PURE__*/React.createElement("strong", {
+    className: "not-italic text-rose-700 dark:text-rose-400 block mb-1"
+  }, "Ejemplo de formato esperado:"), "«Dilema #1: quería una fuente 80 Plus Platinum nueva (118 €), pero me hacía superar los 700 €. Finalmente opté por una 80 Plus Gold reacondicionada con 2 años de garantía (64 €). Asumo una eficiencia ligeramente menor (2-3% menos) a cambio de ahorrar 54 € y evitar la fabricación de una unidad nueva (economía circular / reducción de RAEE).»")), /*#__PURE__*/React.createElement("div", {
+    className: "p-5 rounded-xl bg-rose-50/70 dark:bg-gray-700/50 border-l-4 border-rose-500"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-rose-900 dark:text-rose-300 text-lg mb-2"
+  }, "⚡ 3.2. Defensa escrita ante escenario imprevisto"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-700 dark:text-gray-300 mb-3"
+  }, "Demuestra que dominas tu propia configuración respondiendo en un máximo de ", /*#__PURE__*/React.createElement("strong", null, "15-20 líneas"), " a estas dos preguntas concretas basadas en tu tabla real:"), /*#__PURE__*/React.createElement("ol", {
+    className: "list-decimal pl-5 text-sm text-gray-800 dark:text-gray-200 space-y-1.5 font-medium"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Recorte urgente de 100 €:"), " si tu cliente te recorta el presupuesto en 100 € justo antes de comprar, ¿qué componente(s) exactos de tu tabla cambiarías, por cuáles los sustituirías (con precio real) y cómo afectaría a la sostenibilidad del equipo?"), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Elección estrella:"), " ¿cuál es el componente de tu configuración del que estás más satisfecho desde el punto de vista ambiental y qué alternativa concreta descartaste para elegirlo?"))))), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-2xl border-2 border-indigo-400 dark:border-indigo-600 overflow-hidden shadow-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-indigo-600 dark:bg-indigo-800 px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-white"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "text-xl font-bold flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "📋"), " Sección obligatoria del PDF: Registro y supervisión del uso de la IA"), /*#__PURE__*/React.createElement("span", {
+    className: "px-3 py-1 rounded-full bg-white text-indigo-800 text-xs font-extrabold tracking-wide"
+  }, "🔍 20% de la nota · Evidencia clave")), /*#__PURE__*/React.createElement("div", {
+    className: "p-6 bg-white dark:bg-gray-800 space-y-4"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+  }, "Saber usar la IA con criterio y transparencia es una competencia profesional evaluable. Tu PDF ", /*#__PURE__*/React.createElement("strong", null, "debe incluir una sección específica"), " donde detalles exactamente cómo y cuándo has recurrido a ella siguiendo las pautas del reto:"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-indigo-50/70 dark:bg-gray-700/50 border border-indigo-200 dark:border-indigo-800"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-indigo-900 dark:text-indigo-300 mb-1.5"
+  }, "1. Mapa de uso (cuándo y para qué)"), /*#__PURE__*/React.createElement("p", {
+    className: "text-gray-700 dark:text-gray-300"
+  }, "Indica qué herramienta(s) has empleado (ChatGPT, Gemini, Perplexity, etc.), en qué momentos concretos de la ", /*#__PURE__*/React.createElement("strong", null, "Fase 1"), " la has utilizado y confirma explícitamente qué apartados has elaborado sin ayuda de IA.")), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-indigo-50/70 dark:bg-gray-700/50 border border-indigo-200 dark:border-indigo-800"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-indigo-900 dark:text-indigo-300 mb-1.5"
+  }, "2. Enlaces a las conversaciones y resumen"), /*#__PURE__*/React.createElement("p", {
+    className: "text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("strong", null, "No vuelques conversaciones completas ni pegues capturas de chats o tablas de la IA."), " Añade únicamente el ", /*#__PURE__*/React.createElement("strong", null, "enlace a cada conversación"), " junto a un ", /*#__PURE__*/React.createElement("strong", null, "breve resumen"), " de su contenido (qué consultaste y qué información aprovechaste).")), /*#__PURE__*/React.createElement("div", {
+    className: "p-4 rounded-xl bg-indigo-50/70 dark:bg-gray-700/50 border border-indigo-200 dark:border-indigo-800 md:col-span-2"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-indigo-900 dark:text-indigo-300 mb-1.5"
+  }, "3. Auditoría crítica: ¿qué corrigió el alumno a la IA?"), /*#__PURE__*/React.createElement("p", {
+    className: "text-gray-700 dark:text-gray-300"
+  }, "Documenta al menos ", /*#__PURE__*/React.createElement("strong", null, "2 errores, datos desactualizados o imprecisiones"), " que detectaste en las propuestas de la IA al pasar a la Fase 2 (ej. precios irreales, piezas sin stock, incompatibilidades de socket/RAM o certificaciones mal atribuidas) y explica cómo los resolviste.")))))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-10 mb-4"
+  }, "Instrucciones de entrega y estructura"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 md:grid-cols-3 gap-5 text-center mb-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-10 w-10 mx-auto text-blue-500 mb-2",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+  })), /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-base text-gray-800 dark:text-gray-200"
+  }, "Plazo máximo"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400 mt-1"
+  }, "Viernes, 6 de marzo de 2026")), /*#__PURE__*/React.createElement("div", {
+    className: "bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-10 w-10 mx-auto text-emerald-500 mb-2",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+  })), /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-base text-gray-800 dark:text-gray-200"
+  }, "Formato único"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400 mt-1"
+  }, "Un solo PDF: ", /*#__PURE__*/React.createElement("code", {
+    className: "font-mono text-xs bg-gray-200 dark:bg-gray-600 px-1 py-0.5 rounded"
+  }, "RETO2_Nombre completo.pdf"))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-gray-50 dark:bg-gray-700/50 p-5 rounded-xl border border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("svg", {
+    xmlns: "http://www.w3.org/2000/svg",
+    className: "h-10 w-10 mx-auto text-purple-500 mb-2",
+    fill: "none",
+    viewBox: "0 0 24 24",
+    stroke: "currentColor"
+  }, /*#__PURE__*/React.createElement("path", {
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: "2",
+    d: "M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"
+  })), /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-base text-gray-800 dark:text-gray-200"
+  }, "Plataforma"), /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-gray-600 dark:text-gray-400 mt-1"
+  }, "Entrega en el aula virtual de la asignatura"))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-blue-50 dark:bg-gray-700/60 p-6 rounded-xl border-l-4 border-blue-500 mb-6"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-blue-900 dark:text-blue-300 text-lg mb-3"
+  }, "Checklist obligatoria del PDF único (respeta estos 6 encabezados exactos):"), /*#__PURE__*/React.createElement("ol", {
+    className: "list-none space-y-2 text-sm sm:text-base text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "1. Perfil elegido:"), " indica en la portada y en esta sección si optas por 700 € (ofimática/desarrollo) o 1.100 € (edición/gaming 1080p)."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "2. Tabla de presupuesto:"), " elaborada directamente por ti en el documento (nunca como captura de IA), con los 8 componentes compatibles, estado (nuevo/reacondicionado), certificaciones/criterios clave, precio exacto, suma total y URLs completas visibles."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "3. Evidencias y Greenwashing:"), " capturas de pantalla únicamente de las imágenes/fichas de los componentes (con precio y fecha) + captura de la ficha del componente descartado por ", /*#__PURE__*/React.createElement("em", null, "Greenwashing"), " y su análisis según el apartado 2.2.3."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "4. Diario de sacrificios:"), " los 3 ", /*#__PURE__*/React.createElement("em", null, "trade-offs"), " argumentados citando los modelos y precios exactos de tu tabla."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "5. Defensa escrita:"), " respuestas al escenario de recorte urgente de 100 € y a la elección estrella."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "6. Registro y supervisión de la IA:"), " detalle de herramientas y momentos de uso, URLs completas a las conversaciones con un breve resumen junto a cada enlace (sin volcar el chat completo) y al menos 2 correcciones realizadas sobre lo que propuso la IA."))), /*#__PURE__*/React.createElement("div", {
+    className: "bg-slate-50 dark:bg-gray-700/40 p-6 rounded-xl border border-slate-300 dark:border-gray-600 mb-8"
+  }, /*#__PURE__*/React.createElement("h4", {
+    className: "font-bold text-slate-800 dark:text-slate-200 text-base mb-3 flex items-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mr-2"
+  }, "⚙️"), " Requisitos técnicos de formato del PDF (obligatorios)"), /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc pl-5 space-y-2 text-sm text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Texto seleccionable (sin Canva ni escaneos):"), " redacta el informe en un procesador de textos (Word, Google Docs o LibreOffice Writer) y expórtalo directamente a PDF. No se admiten documentos maquetados en Canva ni PDFs escaneados o convertidos en imagen."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "Encabezados fijos y numerados:"), " mantén exactamente los 6 títulos numerados de la checklist superior para facilitar la revisión estructurada del documento."), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("strong", null, "URLs completas visibles:"), " escribe siempre la dirección web completa (", /*#__PURE__*/React.createElement("code", {
+    className: "font-mono text-xs bg-gray-200 dark:bg-gray-600 px-1 py-0.5 rounded"
+  }, "https://..."), ") tanto en las tiendas de los componentes como en los enlaces a las conversaciones con la IA; no ocultes enlaces bajo textos como «ver aquí» o «enlace»."))), /*#__PURE__*/React.createElement("h3", {
+    className: "text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-8 mb-4"
+  }, "Criterios de evaluación (rúbrica)"), /*#__PURE__*/React.createElement("div", {
+    className: "overflow-x-auto rounded-xl shadow-md border border-gray-200 dark:border-gray-700"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full border-collapse bg-white dark:bg-gray-800 text-sm"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
+    className: "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+  }, /*#__PURE__*/React.createElement("th", {
+    className: "p-3.5 text-left font-bold border-b border-gray-300 dark:border-gray-600"
+  }, "Criterio"), /*#__PURE__*/React.createElement("th", {
+    className: "p-3.5 text-center font-bold border-b border-gray-300 dark:border-gray-600 w-24"
+  }, "Fase"), /*#__PURE__*/React.createElement("th", {
+    className: "p-3.5 text-center font-bold border-b border-gray-300 dark:border-gray-600 w-24"
+  }, "Peso"), /*#__PURE__*/React.createElement("th", {
+    className: "p-3.5 text-left font-bold border-b border-gray-300 dark:border-gray-600"
+  }, "Qué se evalúa"))), /*#__PURE__*/React.createElement("tbody", {
+    className: "divide-y divide-gray-200 dark:divide-gray-700 text-gray-700 dark:text-gray-300"
+  }, /*#__PURE__*/React.createElement("tr", {
+    className: "hover:bg-gray-50 dark:hover:bg-gray-700/40"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 font-semibold text-gray-900 dark:text-gray-100"
+  }, "Supervisión y registro efectivo del uso de la IA"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300"
+  }, "🟢 F1/IA")), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center font-bold text-indigo-700 dark:text-indigo-400"
+  }, "20%"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5"
+  }, "Detalle preciso de cuándo y para qué se usó la IA según las pautas, enlaces a las conversaciones con su resumen correspondiente (sin volcar chats completos) y detección crítica de al menos 2 errores o limitaciones de la IA.")), /*#__PURE__*/React.createElement("tr", {
+    className: "hover:bg-gray-50 dark:hover:bg-gray-700/40"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 font-semibold text-gray-900 dark:text-gray-100"
+  }, "Evidencias reales, compatibilidad y presupuesto"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+  }, "🟡 F2")), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center font-bold text-amber-700 dark:text-amber-400"
+  }, "30%"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5"
+  }, "Tabla propia (no captura de IA), compatibilidad técnica real de los 8 componentes, enlaces activos, capturas verificables de las imágenes/fichas de componentes con precio y fecha, y cumplimiento estricto del tope presupuestario.")), /*#__PURE__*/React.createElement("tr", {
+    className: "hover:bg-gray-50 dark:hover:bg-gray-700/40"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 font-semibold text-gray-900 dark:text-gray-100"
+  }, "Auditoría de Greenwashing"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300"
+  }, "🟡 F2")), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center font-bold text-amber-700 dark:text-amber-400"
+  }, "15%"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5"
+  }, "Evidencia con captura real de la ficha/imagen del componente descartado y argumentación rigurosa aplicando los criterios del apartado 2.2.3.")), /*#__PURE__*/React.createElement("tr", {
+    className: "hover:bg-gray-50 dark:hover:bg-gray-700/40"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 font-semibold text-gray-900 dark:text-gray-100"
+  }, "Dilemas (trade-offs) y defensa escrita"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300"
+  }, "🔴 F3")), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center font-bold text-rose-700 dark:text-rose-400"
+  }, "25%"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5"
+  }, "Profundidad, criterio propio y coherencia con sus datos reales en los 3 sacrificios y en la respuesta al escenario de recorte de 100 € usando vocabulario del módulo.")), /*#__PURE__*/React.createElement("tr", {
+    className: "hover:bg-gray-50 dark:hover:bg-gray-700/40"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 font-semibold text-gray-900 dark:text-gray-100"
+  }, "Estructura y calidad formal del PDF"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "px-2 py-0.5 rounded-full text-xs font-bold bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  }, "📄 PDF")), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5 text-center font-bold text-gray-700 dark:text-gray-300"
+  }, "10%"), /*#__PURE__*/React.createElement("td", {
+    className: "p-3.5"
+  }, "Integración completa de todas las secciones, tablas propias y capturas de componentes en un único PDF limpio, ordenado, legible y sin faltas ortográficas."))))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-8 p-5 bg-rose-50 dark:bg-rose-900/20 border-l-4 border-rose-500 rounded-r-xl"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-sm text-rose-900 dark:text-rose-200 leading-relaxed"
+  }, /*#__PURE__*/React.createElement("strong", null, "⚠️ Nota importante de evaluación:"), " si falta la sección de Registro y supervisión del uso de la IA, si se incluyen capturas de tablas creadas por IA en lugar de elaborarlas en el documento, si las evidencias de mercado no coinciden con la tabla, o si la Fase 3 presenta una redacción genérica sin referencia directa a tus modelos y precios verificados, la calificación de la Fase 3 será de 0 puntos independientemente de la calidad de la investigación inicial.")))));
+}
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(/*#__PURE__*/React.createElement(App, null));
+  </script>
+</body>
+</html>

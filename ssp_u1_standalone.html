@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sostenibilidad - Bloque 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .animate-scaleIn { animation: scaleIn 0.3s ease-out forwards; }
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .nav-btn { display:flex; align-items:center; width:100%; text-align:left; padding:0.75rem; border-radius:0.5rem; font-weight:600; transition:all .2s ease-in-out; color:#374151; background:transparent; border:none; cursor:pointer; }
+    .nav-btn:hover { background:#f3f4f6; }
+    .nav-btn.active { background:#2563eb; color:#fff; box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1); }
+    .nav-btn.active:hover { background:#2563eb; }
+    .nav-btn .num { width:2rem; text-align:center; margin-right:0.5rem; flex-shrink:0; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .modal-overlay { display:none; }
+    .modal-overlay.show { display:flex; }
+    .quiz-option { display:inline-flex; align-items:center; font-size:1.125rem; color:#374151; cursor:pointer; padding:0.5rem; border-radius:0.375rem; transition:background-color .2s ease-in-out; }
+    .quiz-option:hover { background:#dbeafe; }
+    .quiz-option.yellow:hover { background:#fef3c7; }
+    .quiz-option.red:hover { background:#fee2e2; }
+    .quiz-option input { margin:0; }
+    .quiz-option span { margin-left:0.75rem; }
+    .reflection-answer { display:none; }
+    .reflection-answer.open { display:block; }
+    .chevron { transition: transform .3s; }
+    .chevron.open { transform: rotate(180deg); }
+    @media (max-width: 900px) {
+      .app-layout { flex-direction: column; }
+      .sidebar { width:100% !important; border-radius:0 0 1rem 1rem !important; }
+      .main-wrap { padding:1rem !important; }
+      .content-card { padding:1.25rem !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-100">
+  <div class="app-layout min-h-screen bg-gray-100 font-inter flex">
+    <!-- Sidebar -->
+    <aside class="sidebar w-72 bg-white p-6 shadow-xl rounded-r-2xl flex flex-col justify-between" style="min-width:18rem;">
+      <div>
+        <div class="mb-8 border-b-2 pb-4 border-blue-200">
+          <h2 class="text-3xl font-extrabold text-blue-800">
+            <span class="text-green-500"><strong>Sostenibilidad</strong></span>
+          </h2>
+          <p class="text-base text-gray-600 font-semibold mt-1">Aplicada a los Sectores Productivos</p>
+        </div>
+        <nav class="space-y-2" id="sidebarNav">
+          <button class="nav-btn active text-lg" data-section="home" onclick="showSection('home')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <span class="flex-grow">Inicio</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-2 text-sm font-bold text-gray-500 uppercase">Conceptos y Retos</p>
+          <button class="nav-btn text-base" data-section="1.1" onclick="showSection('1.1')">
+            <span class="num">1.</span><span class="flex-grow">Concepto de Sostenibilidad</span>
+          </button>
+          <button class="nav-btn text-base" data-section="1.1.1" onclick="showSection('1.1.1')">
+            <span class="num">1.1.</span><span class="flex-grow">Retos Globales</span>
+          </button>
+          <button class="nav-btn text-base" data-section="1.2" onclick="showSection('1.2')">
+            <span class="num">1.2.</span><span class="flex-grow">El Cambio Climático</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-2 text-sm font-bold text-gray-500 uppercase">Marco de Acción</p>
+          <button class="nav-btn text-base" data-section="2.1" onclick="showSection('2.1')">
+            <span class="num">2.</span><span class="flex-grow">ODS y Metas</span>
+          </button>
+          <button class="nav-btn text-base" data-section="2.2" onclick="showSection('2.2')">
+            <span class="num">2.1.</span><span class="flex-grow">ODS y Vida Cotidiana</span>
+          </button>
+
+          <p class="px-3 pt-4 pb-2 text-sm font-bold text-gray-500 uppercase">Evaluación</p>
+          <button class="nav-btn text-lg" data-section="autoevaluacion" onclick="showSection('autoevaluacion')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+            <span class="flex-grow">Autoevaluación</span>
+          </button>
+          <button class="nav-btn text-lg" data-section="reto" onclick="showSection('reto')">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+            <span class="flex-grow">Reto 1 (Evaluable)</span>
+          </button>
+        </nav>
+      </div>
+      <div class="mt-8 text-center text-gray-500 text-sm">
+        <p>&copy; 2025 Módulo de Sostenibilidad</p>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrap flex-1 overflow-auto p-8">
+      <div class="max-w-4xl mx-auto">
+        <!-- HOME -->
+        <section id="section-home" class="section active">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <div class="bg-blue-600 text-white p-8 rounded-2xl shadow-lg mb-10 text-center -mt-4">
+              <h1 class="text-3xl font-extrabold mb-2 flex items-center justify-center">
+                <span class="mr-2">👋</span> ¡Bienvenid@s al módulo!
+              </h1>
+              <p class="text-2xl font-light">
+                Esto es el Bloque 1 de <strong>Sostenibilidad aplicada a los sectores productivos</strong>
+              </p>
+            </div>
+
+            <p class="text-xl text-gray-700 mb-8 max-w-3xl mx-auto leading-relaxed text-center">
+              En esta aplicación interactiva, exploraremos los pilares de un futuro mejor para todos. Prepárate para descubrir cómo nuestras acciones impactan el planeta y la sociedad, y cómo podemos ser parte del cambio.
+            </p>
+
+            <div class="my-10 bg-gray-50 p-8 rounded-2xl shadow-inner border border-gray-200">
+              <h3 class="text-3xl font-bold text-gray-800 mb-6 text-center">Objetivos de Aprendizaje</h3>
+              <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-lg text-gray-700 max-w-4xl mx-auto">
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span>Comprender el <strong>concepto de desarrollo sostenible</strong>, sus pilares y su origen.</span>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span>Identificar los principales <strong>retos sociales y ambientales</strong> a nivel global.</span>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span>Conocer la <strong>Agenda 2030</strong> y los <strong>Objetivos de Desarrollo Sostenible (ODS)</strong>.</span>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span>Relacionar los ODS con acciones concretas de la <strong>vida cotidiana</strong>.</span>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span>Calcular y reflexionar sobre la <strong>huella ecológica</strong> personal.</span>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 text-2xl mr-3 mt-1">✔</span>
+                  <span><strong>Autoevaluar los conocimientos</strong> adquiridos sobre sostenibilidad.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10 mt-12 items-start">
+              <div class="lg:col-span-1 flex flex-col gap-8">
+                <div class="bg-green-50 p-6 rounded-lg shadow-md border border-green-200 flex flex-col items-center text-center h-full">
+                  <h2 class="text-2xl font-bold text-green-800 mb-3 flex items-center">
+                    <span class="text-3xl mr-2">⏱️</span> Duración Estimada
+                  </h2>
+                  <p class="text-xl text-green-700 mt-auto">10 horas</p>
+                </div>
+                <div class="bg-purple-50 p-6 rounded-lg shadow-md border border-purple-200 flex flex-col items-center text-center h-full">
+                  <h2 class="text-2xl font-bold text-purple-800 mb-3 flex items-center">
+                    <span class="text-3xl mr-2">📚</span> Unidad Didáctica
+                  </h2>
+                  <p class="text-xl text-purple-700 mt-auto">U1. Introducción a la Sostenibilidad</p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 bg-blue-50 p-6 rounded-lg shadow-md border border-blue-200 h-full">
+                <h2 class="text-2xl font-bold text-blue-800 mb-3 flex items-center">
+                  <span class="text-3xl mr-2">🎓</span> Resultados de Aprendizaje (RA)
+                </h2>
+                <ul class="list-disc list-inside text-lg text-blue-700 space-y-2 text-left">
+                  <li><strong>RA 1:</strong> Identifica los aspectos ambientales, sociales y de gobernanza (ASG) relativos a la sostenibilidad, teniendo en cuenta el concepto de desarrollo sostenible y los marcos internacionales que contribuyen a su consecución.</li>
+                  <li><strong>RA2:</strong> Caracteriza los retos ambientales y sociales a los que se enfrenta la sociedad, describiendo los impactos sobre las personas y los sectores productivos y proponiendo acciones para minimizarlos.</li>
+                  <li><strong>RA3:</strong> Establece la aplicación de criterios de sostenibilidad en el desempeño profesional y personal, identificando los elementos necesarios.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 1.1 -->
+        <section id="section-1.1" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-green-700 mb-6 border-b-4 border-green-500 pb-3">
+              1. Concepto de Sostenibilidad
+            </h2>
+
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+              El término "desarrollo sostenible" ha cobrado una importancia vital en nuestro mundo actual. Pero, ¿qué significa realmente? No es solo una palabra de moda, sino un concepto fundamental para garantizar que las generaciones futuras puedan satisfacer sus propias necesidades, sin comprometer la capacidad de las generaciones actuales para satisfacer las suyas.
+            </p>
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+              Su origen se remonta al <strong>Informe Brundtland</strong>, publicado en 1987 por la Comisión Mundial sobre Medio Ambiente y Desarrollo de la ONU, titulado "Nuestro Futuro Común". Este informe fue una respuesta a la creciente preocupación global por el deterioro ambiental (como la deforestación, la contaminación y el cambio climático) y la persistencia de la desigualdad social y la pobreza. Se hizo evidente que el modelo de desarrollo económico lineal, basado en el consumo ilimitado de recursos y la generación de residuos, era insostenible a largo plazo y estaba comprometiendo el bienestar de las futuras generaciones. El informe planteó la necesidad de integrar las dimensiones económica, social y ambiental para lograr un desarrollo que realmente durara.
+            </p>
+
+            <div class="my-8 bg-green-50 p-6 rounded-lg shadow-inner border border-green-200">
+              <h3 class="text-2xl font-semibold text-green-800 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">🌱</span> Los Tres Pilares del Desarrollo Sostenible
+              </h3>
+              <p class="text-lg text-gray-700 mb-4">
+                El desarrollo sostenible se asienta sobre tres pilares interdependientes:
+              </p>
+              <ul class="list-disc list-inside text-lg text-gray-700 space-y-3">
+                <li>
+                  <strong class="text-blue-600">Social:</strong> Busca la equidad y la justicia social, promoviendo la inclusión, la reducción de la pobreza, el acceso a la educación y la sanidad para todos. Un ejemplo claro es garantizar que todas las comunidades tengan acceso a agua potable y saneamiento adecuado.
+                </li>
+                <li>
+                  <strong class="text-red-600">Económico:</strong> Implica un crecimiento económico que sea viable a largo plazo, generando prosperidad sin agotar los recursos naturales. Por ejemplo, fomentar la economía circular donde los productos se reutilizan y reciclan, minimizando los residuos.
+                </li>
+                <li>
+                  <strong class="text-green-600">Medioambiental:</strong> Se centra en la protección y conservación de los recursos naturales, la biodiversidad y los ecosistemas. Esto incluye la lucha contra el cambio climático, la gestión sostenible del agua y la reducción de la contaminación. Un buen ejemplo es la reforestación de áreas degradadas para restaurar hábitats y capturar carbono.
+                </li>
+              </ul>
+
+              <!-- Venn Diagram -->
+              <div class="flex justify-center items-center my-8 p-4 min-h-[350px]">
+                <div class="relative w-96 h-80" style="width:24rem;height:20rem;">
+                  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xl p-4 text-center mix-blend-multiply opacity-80" style="width:12rem;height:12rem;">
+                    <div class="flex flex-col items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                      SOCIAL
+                    </div>
+                  </div>
+                  <div class="absolute bottom-0 left-0 w-48 h-48 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-xl p-4 text-center mix-blend-multiply opacity-80" style="width:12rem;height:12rem;">
+                    <div class="flex flex-col items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.998 5.998 0 0116 10c0 .954-.225 1.852-.635 2.673A6.002 6.002 0 0110 16c-1.66 0-3.143-.67-4.243-1.757A6.022 6.022 0 014 10c0-.701.12-1.37.332-1.973z" clip-rule="evenodd" />
+                      </svg>
+                      MEDIOAMBIENTAL
+                    </div>
+                  </div>
+                  <div class="absolute bottom-0 right-0 w-48 h-48 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-xl p-4 text-center mix-blend-multiply opacity-80" style="width:12rem;height:12rem;">
+                    <div class="flex flex-col items-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                      ECONÓMICO
+                    </div>
+                  </div>
+                  <div class="absolute top-1/4 left-1/4 -translate-x-1/4 w-24 text-center font-semibold text-yellow-800">EQUITATIVO</div>
+                  <div class="absolute bottom-1/4 left-1/4 translate-y-1/4 w-24 text-center font-semibold text-cyan-800">VIVIBLE</div>
+                  <div class="absolute bottom-1/4 right-1/4 translate-y-1/4 w-24 text-center font-semibold text-purple-800">VIABLE</div>
+                  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 bg-gray-700 rounded-full flex flex-col items-center justify-center text-white p-2 text-center shadow-2xl" style="width:9rem;height:9rem;">
+                    <span class="font-bold text-sm leading-tight">DESARROLLO</span>
+                    <span class="font-bold text-sm leading-tight">SOSTENIBLE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="my-10 bg-red-50 p-6 rounded-lg shadow-inner border border-red-200">
+              <h3 class="text-2xl font-semibold text-red-800 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">🌍</span> Más Allá de los Pilares: Los Límites Planetarios
+              </h3>
+              <p class="text-lg text-gray-700 mb-4 leading-relaxed">
+                Para comprender la urgencia de la sostenibilidad medioambiental, la comunidad científica ha desarrollado un marco crucial: los <strong>límites planetarios</strong>. Propuesto por el Stockholm Resilience Centre, este concepto identifica nueve procesos biofísicos que regulan la estabilidad de la Tierra. Estos límites definen un "espacio operativo seguro" para la humanidad.
+              </p>
+              <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                Mientras nos mantengamos dentro de estos límites, podemos seguir prosperando. Sin embargo, cruzarlos aumenta el riesgo de desencadenar cambios ambientales abruptos e irreversibles. La evidencia científica actual muestra que <strong>ya hemos sobrepasado 6 de los 9 límites</strong>, lo que subraya la necesidad de una acción inmediata.
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">🔥</span><h4 class="font-bold text-gray-800">Cambio Climático</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-200 text-red-800">Límite Superado</span></div>
+                  <p class="text-sm text-gray-600">La concentración de CO₂ en la atmósfera ha superado el umbral de seguridad, acelerando el calentamiento global.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">🦋</span><h4 class="font-bold text-gray-800">Pérdida de Biodiversidad</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-200 text-red-800">Límite Superado</span></div>
+                  <p class="text-sm text-gray-600">La tasa de extinción de especies es cientos de veces superior a la natural, amenazando la estabilidad de los ecosistemas.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">🧪</span><h4 class="font-bold text-gray-800">Nuevas Entidades (Contaminación)</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-200 text-red-800">Límite Superado</span></div>
+                  <p class="text-sm text-gray-600">La liberación de plásticos, químicos y otras sustancias ha superado la capacidad del planeta para asimilarlos sin daños.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">🌿</span><h4 class="font-bold text-gray-800">Ciclos de Nitrógeno y Fósforo</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-200 text-red-800">Límite Superado</span></div>
+                  <p class="text-sm text-gray-600">El uso masivo de fertilizantes ha alterado drásticamente estos ciclos biogeoquímicos, contaminando aguas y suelos.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">🌳</span><h4 class="font-bold text-gray-800">Cambio en el Uso del Suelo</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-200 text-yellow-800">En Zona de Riesgo</span></div>
+                  <p class="text-sm text-gray-600">La deforestación y la conversión de ecosistemas naturales para agricultura y urbanización están en una zona de alto riesgo.</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                  <div class="flex items-center mb-2"><span class="text-3xl mr-3">💧</span><h4 class="font-bold text-gray-800">Agua Dulce</h4></div>
+                  <div class="flex items-center mb-2"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-200 text-yellow-800">En Zona de Riesgo</span></div>
+                  <p class="text-sm text-gray-600">El consumo de agua dulce para la agricultura y la industria está alcanzando niveles críticos en muchas regiones del planeta.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="my-8 bg-gray-50 p-6 rounded-lg">
+              <p class="text-lg text-gray-800 mb-4 leading-relaxed">
+                Para profundizar en estos conceptos, recurriremos en ciertos momentos a lo largo de la asignatura a <strong>Fernando Valladares</strong>. Él es doctor en Ciencias Biológicas, profesor de investigación del CSIC y un reconocido divulgador científico especializado en ecología y cambio climático.
+              </p>
+              <p class="text-lg text-gray-800 leading-relaxed">
+                En un tema tan complejo y a menudo sujeto a opiniones, es fundamental basar nuestro conocimiento en la evidencia científica. Por ello, contar con la perspectiva de una voz autorizada como la suya nos permitirá abordar la sostenibilidad con el rigor y la claridad que requiere.
+              </p>
+            </div>
+
+            <div class="my-8">
+              <h3 class="text-lg font-semibold text-green-800 mb-4 flex items-center"><br />
+                <span class="mr-2 text-lg">🎥</span> Recurso en Vídeo: ¿Qué es la Sostenibilidad?
+              </h3>
+              <div class="w-full aspect-video bg-gray-200 rounded-lg overflow-hidden">
+                <iframe
+                  src="https://player.vimeo.com/video/762573276?dnt=1&app_id=122963"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  class="w-full h-full"
+                  title="Video: ¿Qué es la Sostenibilidad?"
+                ></iframe>
+              </div>
+            </div>
+
+            <!-- Quiz 1.1 -->
+            <div class="bg-blue-50 p-6 rounded-lg shadow-md border border-blue-200 mt-10">
+              <h3 class="text-2xl font-bold text-blue-700 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">📝</span> Actividad: ¡Pon a Prueba tus Conocimientos!
+              </h3>
+              <div id="quiz-1-1"></div>
+            </div>
+          </div>
+        </section>
+        <!-- 1.1.1 -->
+        <section id="section-1.1.1" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-purple-700 mb-6 border-b-4 border-purple-500 pb-3">
+              1.1. Retos Globales
+            </h2>
+
+            <p class="text-lg text-gray-800 mb-4 leading-relaxed">
+              El camino hacia la sostenibilidad está lleno de desafíos interconectados que afectan tanto a las personas como al planeta. El cambio climático, que veremos en detalle en la siguiente sección, es uno de los más urgentes, pero existen otros retos cruciales que debemos afrontar. Haz clic en cada uno para saber más:
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-8" id="challengesGrid">
+              <!-- filled by JS to keep click handlers tidy, content identical -->
+            </div>
+
+            <div class="bg-yellow-50 p-6 rounded-lg shadow-md border border-yellow-200 mt-10">
+              <h3 class="text-2xl font-bold text-yellow-700 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">🤔</span> Actividad: Clasifica los Retos
+              </h3>
+              <div id="quiz-1-1-challenges"></div>
+            </div>
+          </div>
+        </section>
+        <!-- 1.2 Climate -->
+        <section id="section-1.2" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-red-700 mb-6 border-b-4 border-red-500 pb-3">
+              1.2. El Reto del Cambio Climático
+            </h2>
+
+            <div class="my-4 p-6 bg-gray-100 rounded-lg">
+              <h3 class="text-2xl font-bold text-gray-800 mb-2">¿Qué es el Cambio Climático?</h3>
+              <p class="text-lg text-gray-700 leading-relaxed">
+                El cambio climático se refiere a las alteraciones a largo plazo de las temperaturas y los patrones del clima en el planeta. Aunque algunos de estos cambios son naturales, desde el siglo XIX las actividades humanas, principalmente la quema de combustibles fósiles como el carbón, el petróleo y el gas, han sido el principal motor del calentamiento global. Esta quema genera gases de efecto invernadero que actúan como una manta que envuelve la Tierra, atrapando el calor del sol y elevando las temperaturas.
+              </p>
+            </div>
+
+            <p class="text-lg text-gray-800 my-8 leading-relaxed">
+              Este calentamiento global no solo eleva las temperaturas, sino que desencadena una serie de efectos socioeconómicos que afectan a millones de personas en todo el mundo, tal y como se muestra a continuación.
+            </p>
+
+            <div class="my-12 bg-gray-50 p-6 rounded-2xl shadow-lg border border-gray-200">
+              <h3 class="text-3xl font-extrabold text-gray-800 mb-2 text-center">Efectos Socioeconómicos</h3>
+              <p class="text-xl font-semibold text-blue-600 mb-8 text-center">DEL CAMBIO CLIMÁTICO</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🌊</span><p class="flex-1 text-gray-700 font-medium">Costes de adaptación de zonas costeras a la subida del nivel del agua</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🌡️</span><p class="flex-1 text-gray-700 font-medium">Pérdida de la capacidad de trabajo debido al calor</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🛡️</span><p class="flex-1 text-gray-700 font-medium">Más conflictos bélicos para acceder a recursos limitados</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">💧</span><p class="flex-1 text-gray-700 font-medium">Empeoramiento del acceso al agua potable en determinadas áreas</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">👣</span><p class="flex-1 text-gray-700 font-medium">Desplazamiento de poblaciones enteras</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🧺</span><p class="flex-1 text-gray-700 font-medium">Descenso de la productividad de las cosechas</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🐷</span><p class="flex-1 text-gray-700 font-medium">Subida de precios en alimentos básicos</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">🔥</span><p class="flex-1 text-gray-700 font-medium">Aumento de la pobreza por fenómenos meteorológicos extremos</p></div>
+                <div class="flex items-center gap-4"><span class="text-4xl bg-white p-3 rounded-full shadow-md">➕</span><p class="flex-1 text-gray-700 font-medium">Propagación de enfermedades por el aumento de la temperatura</p></div>
+              </div>
+            </div>
+
+            <p class="text-lg text-gray-800 my-8 leading-relaxed">
+              Estos impactos, que pueden parecer abstractos, se manifiestan en eventos concretos y devastadores. Un ejemplo reciente y cercano es la DANA que afectó a Valencia en 2024.
+            </p>
+
+            <div class="my-10 bg-orange-50 p-6 rounded-lg shadow-md border-l-4 border-orange-500">
+              <h3 class="text-2xl font-bold text-orange-800 mb-4 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Caso de Estudio: La DANA de Valencia (2024)
+              </h3>
+              <p class="text-lg text-gray-800 mb-4 leading-relaxed">
+                La catastrófica DANA (Depresión Aislada en Niveles Altos) que azotó Valencia en octubre de 2024 es un claro ejemplo de cómo el cambio climático exacerba los fenómenos meteorológicos extremos.
+              </p>
+              <p class="text-lg text-gray-700 mb-6 leading-relaxed">
+                Aunque las DANAs son fenómenos naturales en el Mediterráneo, el calentamiento global intensifica su poder destructivo. Un mar Mediterráneo más cálido de lo normal proporciona más "combustible" en forma de vapor de agua. Cuando el aire frío en altura (la DANA) choca con esta masa de aire cálido y húmedo, se desencadenan lluvias torrenciales de una intensidad sin precedentes. Los científicos del IPCC llevan años advirtiendo de que el cambio climático aumentaría la frecuencia e intensidad de estos eventos en la región, y la tragedia de Valencia es una dolorosa confirmación de estas predicciones.
+              </p>
+              <div class="my-4">
+                <div class="w-full aspect-video bg-black rounded-lg overflow-hidden shadow-md border border-gray-300">
+                <video controls preload="metadata" class="w-full h-full" title="Vídeo: La DANA de Valencia y el cambio climático">
+                  <source src="videos/LsE-6QnYP98.mp4" type="video/mp4">
+                  Tu navegador no soporta vídeo HTML5. Puedes descargarlo en <a href="videos/LsE-6QnYP98.mp4">videos/LsE-6QnYP98.mp4</a>.
+                </video>
+              </div>
+              </div>
+              <p class="text-sm text-gray-600 mt-4">
+                Fuente del texto: <a href="https://unric.org/es/la-dana-en-valencia-y-el-cambio-climatico/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">UNRIC - Centro Regional de Información de las Naciones Unidas</a>
+              </p>
+            </div>
+
+            <p class="text-lg text-gray-800 my-8 leading-relaxed">
+              Para entender cómo hemos llegado a esta situación, es crucial no perder de vista "quién" origina las emisiones que el cambio climático. La siguientes gráficas se aproximan a esta cuestión desde diferente ángulo.
+            </p>
+
+            <div class="space-y-12">
+              <!-- 1. Emisiones por País -->
+              <div class="bg-gray-50 p-6 rounded-lg shadow-md border border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800 mb-2 text-center">Países con Mayores Emisiones de CO₂ (2022)</h3>
+                <p class="text-center text-gray-600 mb-4">Esta gráfica muestra las emisiones totales por país. Es importante no confundirlas con las emisiones per cápita (por persona).</p>
+                <div class="space-y-4">
+                  <div class="flex items-center">
+                    <div class="w-28 font-semibold text-gray-700 text-right pr-4">China</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 100%" class="bg-red-600 h-8 rounded-full flex items-center justify-between px-3">
+                        <span class="font-bold text-white text-sm">12.47 Gt</span>
+                        <span class="font-bold text-white text-sm">30.6%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-28 font-semibold text-gray-700 text-right pr-4">EE. UU.</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 40.18%" class="bg-blue-600 h-8 rounded-full flex items-center justify-between px-3">
+                        <span class="font-bold text-white text-sm">5.01 Gt</span>
+                        <span class="font-bold text-white text-sm">12.3%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-28 font-semibold text-gray-700 text-right pr-4">India</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 23.18%" class="bg-orange-500 h-8 rounded-full flex items-center justify-between px-3">
+                        <span class="font-bold text-white text-sm">2.89 Gt</span>
+                        <span class="font-bold text-white text-sm">7.1%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-28 font-semibold text-gray-700 text-right pr-4">UE-27</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 22.53%" class="bg-yellow-500 h-8 rounded-full flex items-center justify-between px-3">
+                        <span class="font-bold text-white text-sm">2.81 Gt</span>
+                        <span class="font-bold text-white text-sm">6.9%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-28 font-semibold text-gray-700 text-right pr-4">Rusia</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 14.03%" class="bg-red-800 h-8 rounded-full flex items-center justify-between px-3">
+                        <span class="font-bold text-white text-sm">1.75 Gt</span>
+                        <span class="font-bold text-white text-sm">4.3%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 p-4 bg-gray-100 border-l-4 border-gray-400 rounded-r-lg">
+                  <p class="text-md text-gray-700 leading-relaxed">
+                    China es el mayor emisor en términos absolutos debido a su gran población e industria. Sin embargo, si dividiéramos estas emisiones por su número de habitantes, un ciudadano estadounidense o australiano emite, de media, mucho más que uno chino. Esto pone de manifiesto la diferencia entre la responsabilidad nacional y la individual.
+                  </p>
+                </div>
+                <p class="text-xs text-gray-500 mt-3 text-right">Fuente: Our World in Data. Gt = Gigatoneladas.</p>
+              </div>
+
+              <p class="text-lg text-gray-800 my-8 leading-relaxed">
+                Tomados los países por sectores sociales y niveles de renta de la población, encontramos una realidad "incómoda" ...
+              </p>
+
+              <!-- 2. Desigualdad -->
+              <div class="bg-blue-50 p-6 rounded-lg shadow-md border border-blue-200">
+                <h3 class="text-2xl font-bold text-blue-800 mb-6 text-center">La Gran Desigualdad de las Emisiones por Riqueza</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                  <div class="text-center p-4 bg-white rounded-lg shadow-inner">
+                    <span class="text-6xl">🤵</span>
+                    <h4 class="text-xl font-semibold text-blue-900 mt-2">El 10% más rico</h4>
+                    <p class="text-lg text-gray-700">es responsable de aproximadamente el</p>
+                    <p class="text-5xl font-extrabold text-blue-600 my-2">50%</p>
+                    <p class="text-lg text-gray-700">de las emisiones globales.</p>
+                  </div>
+                  <div class="text-center p-4 bg-white rounded-lg shadow-inner">
+                    <span class="text-6xl">👨‍🌾</span>
+                    <h4 class="text-xl font-semibold text-green-900 mt-2">El 50% más pobre</h4>
+                    <p class="text-lg text-gray-700">solo es responsable de alrededor del</p>
+                    <p class="text-5xl font-extrabold text-green-600 my-2">10%</p>
+                    <p class="text-lg text-gray-700">de las emisiones.</p>
+                  </div>
+                </div>
+                <div class="mt-4 p-4 bg-blue-100 border-l-4 border-blue-400 rounded-r-lg">
+                  <p class="text-md text-gray-700 leading-relaxed">
+                    Esta brecha es una de las mayores injusticias climáticas. El estilo de vida de la población más rica del mundo (entre la que nos encontramos), y sobretodo, dentro de ella, de sectores con niveles de renta superiores, caracterizado por un alto consumo de recursos (transporte, energía, alimentación, ocio, etc.), tiene un impacto desproporcionado. Mientras tanto, las poblaciones más pobres, que apenas contribuyen al problema, son a menudo las más vulnerables a sus efectos (sequías, inundaciones).
+                  </p>
+                </div>
+                <p class="text-xs text-gray-500 mt-4 text-right">Fuente: Informe sobre la Desigualdad Climática 2023 (Oxfam).</p>
+              </div>
+              <p class="text-lg text-gray-800 my-8 leading-relaxed">
+                Otro ángulo interesante desde el que observar la problemática, nos lleva a considerar los sectores productivos que están detrás de la producción de emisiones de gases de efecto hivernadero ...
+              </p>
+
+              <!-- 3. Emisiones por Sector -->
+              <div class="bg-purple-50 p-6 rounded-lg shadow-md border border-purple-200">
+                <h3 class="text-2xl font-bold text-purple-800 mb-6 text-center">Emisiones Globales por Sector Económico</h3>
+                <div class="space-y-4">
+                  <div class="flex items-center">
+                    <div class="w-48 text-sm font-semibold text-gray-700 text-right pr-4">Energía (electricidad, calefacción)</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 34%" class="bg-red-700 h-8 rounded-full flex items-center justify-end px-3"><span class="font-bold text-white text-sm">34%</span></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-48 text-sm font-semibold text-gray-700 text-right pr-4">Industria (cemento, químicos)</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 24%" class="bg-orange-600 h-8 rounded-full flex items-center justify-end px-3"><span class="font-bold text-white text-sm">24%</span></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-48 text-sm font-semibold text-gray-700 text-right pr-4">Agricultura y uso del suelo</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 22%" class="bg-green-600 h-8 rounded-full flex items-center justify-end px-3"><span class="font-bold text-white text-sm">22%</span></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-48 text-sm font-semibold text-gray-700 text-right pr-4">Transporte</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 15%" class="bg-blue-600 h-8 rounded-full flex items-center justify-end px-3"><span class="font-bold text-white text-sm">15%</span></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-48 text-sm font-semibold text-gray-700 text-right pr-4">Edificios (combustibles directos)</div>
+                    <div class="flex-grow bg-gray-200 rounded-full h-8">
+                      <div style="width: 6%" class="bg-yellow-500 h-8 rounded-full flex items-center justify-end px-3"><span class="font-bold text-white text-sm">6%</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 p-4 bg-purple-100 border-l-4 border-purple-400 rounded-r-lg">
+                  <p class="text-md text-gray-700 leading-relaxed">
+                    La generación de energía es el sector más contaminante, pero es crucial entender que esta energía alimenta a todos los demás sectores (industria, transporte, edificios). Por lo tanto, una transición hacia energías renovables tiene un efecto dominó positivo en la reducción de emisiones de casi todas las demás actividades económicas.
+                  </p>
+                </div>
+                <p class="text-xs text-gray-500 mt-3 text-right">Fuente: Our World in Data (basado en IPCC AR6).</p>
+              </div>
+
+              <p class="text-lg text-gray-800 my-8 leading-relaxed">
+                ... ¿Y qué ocurre en el sector de la Informática?
+              </p>
+
+              <!-- 4. Sector Tecnológico -->
+              <div class="bg-teal-50 p-6 rounded-lg shadow-md border border-teal-200 flex items-center gap-6">
+                <div class="text-5xl text-teal-600">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="text-xl font-bold text-teal-800 mb-2">El Impacto Oculto de la Tecnología y la Informática</h4>
+                  <p class="text-gray-700">
+                    Aunque no siempre aparece como una categoría principal, el sector tecnológico tiene una huella de carbono significativa, estimada entre el <strong>2% y el 4% de las emisiones globales</strong>, comparable a la de la industria de la aviación. Este impacto proviene del consumo energético de los <strong>centros de datos</strong>, la fabricación de dispositivos (móviles, ordenadores) y la gestión de los <strong>residuos electrónicos</strong>. Es un sector cuyas emisiones crecen rápidamente.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Conclusión -->
+              <div class="bg-gray-200 p-6 rounded-lg text-center">
+                <h3 class="text-2xl font-bold mb-3 text-gray-800">Una Responsabilidad Compartida pero Diferenciada</h3>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                  Los datos muestran que la responsabilidad es compleja. Abordar el cambio climático requiere políticas ambiciosas en los países y sectores más contaminantes, y un cambio hacia un consumo más justo y sostenible a nivel personal, especialmente entre la población con mayores ingresos.
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-12">
+              <h3 class="text-3xl font-bold mb-6 text-center text-gray-800">Preguntas para la Reflexión</h3>
+              <div class="space-y-4" id="reflectionAccordion">
+                <!-- JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 2.1 ODS -->
+        <section id="section-2.1" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-blue-700 mb-6 border-b-4 border-blue-500 pb-3">
+              2. Los ODS y sus Metas
+            </h2>
+
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+              Después de entender el concepto de desarrollo sostenible, es crucial conocer la hoja de ruta global para lograrlo: los <strong>Objetivos de Desarrollo Sostenible (ODS)</strong>. Estos 17 objetivos interconectados fueron adoptados por las Naciones Unidas en 2015 como parte de la <strong>Agenda 2030 para el Desarrollo Sostenible</strong>.
+            </p>
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+              Los ODS son mucho más que una lista de deseos; representan un plan ambicioso y transformador para abordar los desafíos globales que enfrentamos.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+              <div class="bg-indigo-50 p-6 rounded-lg shadow-md border border-indigo-200 flex flex-col">
+                <h4 class="font-bold text-2xl text-indigo-700 mb-3 flex items-center"><span class="mr-2 text-3xl">📚</span> ODS 4: Educación de Calidad</h4>
+                <p class="text-lg text-gray-700 mb-4 flex-grow">Este objetivo busca "garantizar una educación inclusiva, equitativa y de calidad".</p>
+                <p class="text-md text-gray-600 mt-auto"><strong>Ejemplo de Meta:</strong> Para 2030, asegurar que todas las niñas y todos los niños terminen una enseñanza primaria y secundaria gratuita.</p>
+              </div>
+              <div class="bg-yellow-50 p-6 rounded-lg shadow-md border border-yellow-200 flex flex-col">
+                <h4 class="font-bold text-2xl text-yellow-700 mb-3 flex items-center"><span class="mr-2 text-3xl">💡</span> ODS 7: Energía Asequible</h4>
+                <p class="text-lg text-gray-700 mb-4 flex-grow">El ODS 7 tiene como meta "garantizar el acceso a una energía asequible, segura, sostenible y moderna".</p>
+                <p class="text-md text-gray-600 mt-auto"><strong>Ejemplo de Meta:</strong> Para 2030, aumentar la proporción de energía renovable.</p>
+              </div>
+              <div class="bg-teal-50 p-6 rounded-lg shadow-md border border-teal-200 flex flex-col">
+                <h4 class="font-bold text-2xl text-teal-700 mb-3 flex items-center"><span class="mr-2 text-3xl">💧</span> ODS 6: Agua Limpia</h4>
+                <p class="text-lg text-gray-700 mb-4 flex-grow">Este objetivo se centra en "garantizar la disponibilidad de agua y su gestión sostenible".</p>
+                <p class="text-md text-gray-600 mt-auto"><strong>Ejemplo de Meta:</strong> Para 2030, lograr el acceso universal al agua potable.</p>
+              </div>
+              <div class="bg-rose-50 p-6 rounded-lg shadow-md border border-rose-200 flex flex-col">
+                <h4 class="font-bold text-2xl text-rose-700 mb-3 flex items-center"><span class="mr-2 text-3xl">♻️</span> ODS 12: Consumo Responsable</h4>
+                <p class="text-lg text-gray-700 mb-4 flex-grow">El ODS 12 promueve "modalidades de consumo y producción sostenibles".</p>
+                <p class="text-md text-gray-600 mt-auto"><strong>Ejemplo de Meta:</strong> Para 2030, reducir a la mitad el desperdicio de alimentos.</p>
+              </div>
+            </div>
+
+            <div class="my-8">
+              <h3 class="text-2xl font-semibold text-blue-800 mb-4 flex items-center"><span class="mr-2 text-3xl">🎥</span> Recurso en Vídeo: ¿Qué son los ODS?</h3>
+              <div class="w-full aspect-video bg-black rounded-lg overflow-hidden shadow-md border border-gray-300">
+                <video controls preload="metadata" class="w-full h-full" title="Vídeo: ¿Qué son los ODS?">
+                  <source src="videos/MCKH5xk8X-g.mp4" type="video/mp4">
+                  Tu navegador no soporta vídeo HTML5. Puedes descargarlo en <a href="videos/MCKH5xk8X-g.mp4">videos/MCKH5xk8X-g.mp4</a>.
+                </video>
+              </div>
+            </div>
+
+            <div class="my-10">
+              <h3 class="text-2xl font-semibold text-blue-800 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">🧐</span> La Agenda 2030 en el punto de mira
+              </h3>
+              <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+                Aunque la Agenda 2030 y los ODS representan un consenso global sin precedentes y una hoja de ruta esencial, no están exentos de debate. Es importante adoptar una visión crítica y completa. El siguiente vídeo analiza tanto los puntos fuertes de la Agenda como algunas de las críticas (algunas de ellas poco "sostenibles") que ha recibido, ofreciendo una perspectiva equilibrada.
+              </p>
+              <div class="w-full aspect-video bg-black rounded-lg overflow-hidden shadow-md border border-gray-300">
+                <video controls preload="metadata" class="w-full h-full" title="Vídeo: La Agenda 2030 en el punto de mira">
+                  <source src="videos/qAq-do28RwY.mp4" type="video/mp4">
+                  Tu navegador no soporta vídeo HTML5. Puedes descargarlo en <a href="videos/qAq-do28RwY.mp4">videos/qAq-do28RwY.mp4</a>.
+                </video>
+              </div>
+            </div>
+
+            <!-- Quiz 2.1 -->
+            <div class="bg-red-50 p-6 rounded-lg shadow-md border border-red-200 mt-10">
+              <h3 class="text-2xl font-bold text-red-700 mb-4 flex items-center"><span class="mr-2 text-3xl">❓</span> Actividad: ¡Verifica lo Aprendido!</h3>
+              <div id="quiz-1-2"></div>
+            </div>
+          </div>
+        </section>
+        <!-- 2.2 Vida Cotidiana -->
+        <section id="section-2.2" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-purple-700 mb-6 border-b-4 border-purple-500 pb-3">
+              2.1. ODS y Vida Cotidiana
+            </h2>
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">
+              Los ODS pueden parecer algo muy grande y global, pero cada uno de nosotros tiene un papel importante. Nuestras acciones diarias, desde lo que comemos hasta cómo nos movemos, impactan en los objetivos.
+            </p>
+
+            <div class="my-8 bg-purple-50 p-6 rounded-lg shadow-inner border border-purple-200">
+              <h3 class="text-2xl font-semibold text-purple-800 mb-4 flex items-center">
+                <span class="mr-2 text-3xl">💡</span> Infografía: Tus Acciones Diarias y los ODS
+              </h3>
+              <p class="text-lg text-gray-700 mb-4">
+                Haz clic en las tarjetas para descubrir cómo tus acciones impactan en los ODS.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="infographicGrid">
+                <!-- JS -->
+              </div>
+            </div>
+
+            <div class="bg-yellow-50 p-6 rounded-lg shadow-md border border-yellow-200 mt-10">
+              <h3 class="text-2xl font-bold text-yellow-700 mb-4 flex items-center"><span class="mr-2 text-3xl">❓</span> Actividad: Impacto de las Acciones Cotidianas</h3>
+              <div id="quiz-1-3"></div>
+            </div>
+          </div>
+        </section>
+        <!-- Reto -->
+        <section id="section-reto" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h3 class="text-4xl font-extrabold text-indigo-700 mb-6 border-b-4 border-indigo-500 pb-3">
+              Reto 1: Tu Huella Ecológica
+            </h3>
+            <div class="bg-red-50 p-6 rounded-lg shadow-md border border-red-200 mb-8">
+              <h3 class="text-2xl font-bold text-red-700 mb-4 flex items-center"><span class="mr-2 text-3xl">⚠️</span> Importante: Entrega del Reto</h3>
+              <p class="text-lg text-gray-800 leading-relaxed">Esta actividad es evaluable. Deberás entregar un único documento en la plataforma "Aules" siguiendo los 3 pasos que se detallan a continuación.</p>
+            </div>
+
+            <p class="text-lg text-gray-800 mb-6 leading-relaxed">La <strong>huella ecológica</strong> es un indicador que mide el impacto humano sobre la Tierra. Representa el área de tierra y agua productivas necesarias para generar los recursos que consumimos y asimilar los residuos que producimos.</p>
+
+            <div class="my-8">
+              <h3 class="text-2xl font-semibold text-indigo-800 mb-4 flex items-center"><span class="mr-2 text-3xl">🎥</span> Recurso en Vídeo: ¿Qué es la Huella Ecológica?</h3>
+              <div class="w-full aspect-video bg-black rounded-lg overflow-hidden shadow-md border border-gray-300">
+                <video controls preload="metadata" class="w-full h-full" title="Vídeo: ¿Qué es la Huella Ecológica?">
+                  <source src="videos/he1BdTLZAuE.mp4" type="video/mp4">
+                  Tu navegador no soporta vídeo HTML5. Puedes descargarlo en <a href="videos/he1BdTLZAuE.mp4">videos/he1BdTLZAuE.mp4</a>.
+                </video>
+              </div>
+            </div>
+
+            <p class="text-lg text-gray-800 my-8 leading-relaxed">
+              Ahora que hemos visto qué es la huella ecológica, es el momento de pasar a la acción. Esta práctica te guiará para que no solo calcules tu propio impacto, sino para que también reflexiones sobre él y crees un plan realista para reducirlo. ¡Vamos allá!
+            </p>
+
+            <div class="space-y-8">
+              <div>
+                <h4 class="text-2xl font-bold text-indigo-800 mb-3">Paso 1: Medición (El "Qué")</h4>
+                <p class="text-lg text-gray-700 mb-4">
+                  Utiliza la calculadora de huella ecológica de
+                  <a href="https://www.footprintcalculator.org/home/es" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold">Global Footprint Network</a>
+                  para obtener tus resultados. Responde a las preguntas de la forma más honesta posible.
+                </p>
+                <p class="font-semibold text-gray-800">Entregable: <span class="font-normal">Haz una captura de pantalla de tu resultado final (donde aparece tu "Día del Sobregiro Personal" y el número de Tierras que necesitaríamos si todo el mundo viviera como tú) e inclúyela en tu documento.</span></p>
+              </div>
+
+              <div>
+                <h4 class="text-2xl font-bold text-indigo-800 mb-3">Paso 2: Análisis y Contextualización (El "Porqué")</h4>
+                <p class="text-lg text-gray-700 mb-4">Ahora, reflexiona sobre tus resultados respondiendo a las siguientes preguntas en tu documento:</p>
+                <ul class="list-decimal list-inside space-y-3 text-lg text-gray-700">
+                  <li><strong>Sorpresa y Realidad:</strong> ¿Qué dato de tu resultado te ha sorprendido más y por qué? ¿Se alinea con la percepción que tenías de tu propio impacto ambiental?</li>
+                  <li><strong>Análisis por Categorías:</strong> ¿Cuáles son las dos categorías (alimentación, movilidad, vivienda, etc.) que más contribuyen a tu huella? Justifica por qué crees que es así basándote en tus hábitos diarios.</li>
+                  <li><strong>Comparativa Global:</strong> Compara tu "Día del Sobregiro Personal" con el de tu país y con la media mundial (la calculadora suele ofrecer estos datos). ¿Qué conclusiones extraes de esta comparación?</li>
+                </ul>
+                <br />
+                <p class="text-lg text-gray-700 mb-4">En los pasos anteriores, es <strong>importante</strong> que <strong>vincules</strong> y <strong>enriquezcas</strong> tus <strong>comentarios</strong> y <strong>reflexiones</strong> con los contenidos abordados en este bloque, con mención especial con los que aparecen en los vídeos.</p>
+              </div>
+
+              <div>
+                <h4 class="text-2xl font-bold text-indigo-800 mb-3">Paso 3: Plan de Acción Personal Asistido por IA (El "Cómo")</h4>
+                <p class="text-lg text-gray-700 mb-4">En este paso vas a utilizar Gemini como tu consultor de sostenibilidad para transformar tus intenciones iniciales en un plan de acción real, ejecutable y alineado con la metodología SMART (Específico, Medible, Alcanzable, Relevante y Temporizado).</p>
+
+                <ul class="list-none space-y-4 text-lg text-gray-700">
+                  <li><strong>Ideación inicial:</strong> A partir de tu análisis del Paso 2, redacta 3 ideas o intenciones de mejora enfocadas en las categorías donde has obtenido mayor impacto.</li>
+                  <li>
+                    <strong>Co-creación con Gemini:</strong> Introduce en Gemini (o en el chat de tu cuaderno de NotebookLM) tus resultados y tus 3 ideas iniciales utilizando el siguiente prompt:
+                    <div class="mt-4 bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-md shadow-sm">
+                      <p class="text-blue-900 font-bold mb-2 flex items-center">
+                        <span class="text-2xl mr-2">🤖</span> Prompt sugerido:
+                      </p>
+                      <p class="text-blue-800 italic leading-relaxed">
+                        "Actúa como un consultor en sostenibilidad. He calculado mi huella ecológica y mis categorías de mayor impacto son [menciona tus 2 categorías principales]. Mis intenciones iniciales de mejora son estas tres: [escribe tus 3 ideas breves]. Ayúdame a transformarlas en Objetivos SMART (Específicos, Medibles, Alcanzables, Relevantes y Temporizados) para implementar durante el próximo mes. Asegúrate de que incluyan métricas claras para comprobar mi progreso semana a semana y fundamenta tus propuestas en criterios de sostenibilidad ambiental realistas."
+                      </p>
+                    </div>
+                  </li>
+                  <li><strong>Validación crítica:</strong> Revisa la propuesta generada por la IA. Ajusta lo que sea necesario para asegurarte de que son compromisos verdaderamente alcanzables en tu rutina diaria.</li>
+                  <li>
+                    <strong>Entregable en el PDF:</strong> Presenta la tabla o listado final con tus 3 acciones SMART, indicando claramente:
+                    <ul class="list-disc list-inside ml-6 mt-3 space-y-2 text-gray-600 bg-gray-50 p-4 rounded-md border border-gray-200">
+                      <li>La acción detallada y su métrica de seguimiento durante el próximo mes.</li>
+                      <li>La categoría de huella que ataca directamente.</li>
+                      <li>Una breve justifyicación de por qué has elegido ese nivel de exigencia.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-12 bg-gray-50 border border-gray-200 rounded-lg p-6">
+              <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Instrucciones de la entrega</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center mb-6">
+                <div class="bg-white p-4 rounded-lg shadow-sm flex flex-col items-center">
+                  <span class="text-4xl mb-2">🗓️</span>
+                  <h4 class="font-bold text-gray-700 mb-1">Plazo Máximo</h4>
+                  <p class="text-gray-600">Lunes, 9 de noviembre de 2026</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm flex flex-col items-center">
+                  <span class="text-4xl mb-2">📤</span>
+                  <h4 class="font-bold text-gray-700 mb-1">Plataforma</h4>
+                  <p class="text-gray-600">A través de la plataforma "Aules"</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm flex flex-col items-center">
+                  <span class="text-4xl mb-2">📄</span>
+                  <h4 class="font-bold text-gray-700 mb-1">Formato</h4>
+                  <p class="text-gray-600">Un único documento PDF</p>
+                </div>
+              </div>
+
+              <div class="mt-6 bg-white p-6 rounded-lg shadow-sm text-left">
+                <h4 class="font-bold text-gray-700 mb-2">Estructura del Documento</h4>
+                <p class="text-gray-600 mb-4">El documento debe llamarse 'Huella_Ecologica_TuNombre.pdf' y seguir esta estructura:</p>
+                <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                  <li><strong>Paso 1 - Captura de Pantalla:</strong> Imagen de tus resultados de la calculadora.</li>
+                  <li><strong>Paso 2 - Análisis y Contextualización:</strong> Respuestas argumentadas y vinculadas a los contenidos de la asignatura.</li>
+                  <li><strong>Paso 3 - Plan de Acción SMART:</strong> Listado o tabla de las 3 acciones de mejora validadas.</li>
+                  <li><strong>Anexo - Diario de Trabajo con IA:</strong> Prompts, enlace/evidencia y reflexión sobre el uso de la herramienta.</li>
+                </ol>
+              </div>
+
+              <div class="mt-8 bg-purple-50 border-l-4 border-purple-500 p-6 rounded-r-lg shadow-sm">
+                <h4 class="text-xl font-bold text-purple-900 mb-3 flex items-center">
+                  <span class="text-2xl mr-2">🧠</span> Anexo: Diario de Trabajo con Inteligencia Artificial (Obligatorio)
+                </h4>
+                <p class="text-gray-700 mb-4">
+                  El uso de la IA en esta actividad no consiste en pedirle que "haga el trabajo por ti", sino en utilizarla como una herramienta de co-creación y depuración técnica. En este anexo deberás incluir:
+                </p>
+                <ul class="list-disc list-inside space-y-2 text-gray-700 ml-2">
+                  <li><strong>Prompts utilizados:</strong> Copia textual del prompt (o prompts) que has enviado a Gemini / NotebookLM.</li>
+                  <li><strong>Enlace a la conversación:</strong> Enlace compartible a la conversación realizada (o captura de las interacciones principales en NotebookLM).</li>
+                  <li><strong>Reflexión sobre el criterio propio (Meta-aprendizaje):</strong> Explica en un párrafo qué sugerencias o métricas de la IA aceptaste, cuáles rechazaste o modificaste por no ser realistas para tu entorno personal, y por qué tomaste esa decisión.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-12 bg-gray-100 border-t-4 border-gray-300 rounded-b-lg p-6">
+              <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">Criterios de Evaluación</h3>
+              <ul class="list-disc list-inside text-base text-gray-700 space-y-3 max-w-2xl mx-auto">
+                <li><strong>Medición y Evidencia:</strong> Presentación clara y completa de los resultados de la calculadora (captura legible).</li>
+                <li><strong>Análisis y Reflexión:</strong> Profundidad, sentido crítico y grado de conexión entre los resultados personales y los contenidos/conceptos teóricos del cuaderno de clase.</li>
+                <li><strong>Plan de Acción SMART:</strong> Calidad técnica de los 3 objetivos (específicos, medibles y realistas) y su capacidad para atajar las categorías de mayor impacto detectadas.</li>
+                <li><strong>Uso Crítico de la IA:</strong> Calidad de la interacción con la IA en el Paso 3 y capacidad manifestada en el Anexo para evaluar, filtrar y adaptar las respuestas del modelo generativo.</li>
+                <li><strong>Estructura y Presentación:</strong> Cumplimiento estricto del formato, nomenclatura del archivo, claridad expositiva y corrección lingüística.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+        <!-- Autoevaluación -->
+        <section id="section-autoevaluacion" class="section">
+          <div class="content-card flex-1 p-10 bg-white rounded-l-2xl shadow-xl">
+            <h2 class="text-4xl font-extrabold text-teal-700 mb-6 border-b-4 border-teal-500 pb-3">
+              Cuestionario de Autoevaluación
+            </h2>
+            <p class="text-lg text-gray-800 mb-8 leading-relaxed">
+              Responde a las siguientes preguntas para revisar los conceptos clave. ¡Mucha suerte!
+            </p>
+            <div id="comprehensiveQuiz"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Message Modal -->
+  <div id="messageModal" class="modal-overlay fixed inset-0 bg-gray-600 bg-opacity-75 items-center justify-center p-4 z-50" style="background-color: rgba(75,85,99,0.75);">
+    <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full text-center transform scale-95 animate-scaleIn">
+      <p id="messageModalText" class="text-lg font-semibold text-gray-800 mb-4"></p>
+      <button onclick="closeMessageModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-full shadow-md transition duration-300 ease-in-out focus:outline-none focus:ring-4 focus:ring-blue-300">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- Challenge Modal -->
+  <div id="challengeModal" class="modal-overlay fixed inset-0 bg-gray-600 bg-opacity-75 items-center justify-center p-4 z-50" style="background-color: rgba(75,85,99,0.75);" onclick="closeChallengeModal(event)">
+    <div class="bg-white rounded-lg shadow-xl p-8 max-w-2xl w-full transform scale-95 animate-scaleIn" onclick="event.stopPropagation()">
+      <div class="flex items-center mb-4">
+        <span id="challengeModalIcon" class="text-5xl mr-4"></span>
+        <div>
+          <h3 id="challengeModalTitle" class="text-3xl font-bold"></h3>
+          <p id="challengeModalType" class="font-semibold"></p>
+        </div>
+      </div>
+      <p id="challengeModalDesc" class="text-lg text-gray-700 leading-relaxed"></p>
+      <button onclick="closeChallengeModal()" class="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-5 rounded-full shadow-md transition duration-300 ease-in-out">Cerrar</button>
+    </div>
+  </div>
+  <script>
+    // -------------------- Data --------------------
+    const quizQuestions1_1 = [
+      { question: "¿Cuál de estos NO es un pilar del desarrollo sostenible?", options: ["Económico", "Social", "Tecnológico", "Medioambiental"], answer: "Tecnológico" },
+      { question: "¿Qué informe popularizó el concepto de desarrollo sostenible?", options: ["Informe Brundtland", "Acuerdo de París", "Agenda 2030", "Protocolo de Kioto"], answer: "Informe Brundtland" },
+      { question: "¿Cuál es un ejemplo de reto social de la sostenibilidad?", options: ["Cambio climático", "Pobreza", "Pérdida de biodiversidad", "Sequía"], answer: "Pobreza" }
+    ];
+
+    const quizQuestions1_1_challenges = [
+      { question: "¿Cuál de los siguientes es un ejemplo de reto social?", options: ["Cambio climático", "Pobreza", "Pérdida de biodiversidad", "Sequía"], answer: "Pobreza" },
+      { question: "La pérdida de biodiversidad es un reto de tipo...", options: ["Social", "Económico", "Medioambiental", "Político"], answer: "Medioambiental" },
+      { question: "¿Qué reto ambiental se relaciona con la escasez de agua?", options: ["Incendios", "Desigualdad social", "Sequía", "Contaminación"], answer: "Sequía" }
+    ];
+
+    const quizQuestions1_2 = [
+      { question: "¿Qué documento establece los 17 Objetivos de Desarrollo Sostenible?", options: ["Acuerdo de París", "Informe Brundtland", "Agenda 2030", "Protocolo de Kioto"], answer: "Agenda 2030" },
+      { question: "Según la perspectiva crítica, ¿cuál es una de las principales debilidades de la Agenda 2030?", options: ["Es legalmente vinculante para los países", "Se centra demasiado en el medio ambiente", "Sus metas no son jurídicamente obligatorias", "Fue creada sin la participación de la ONU"], answer: "Sus metas no son jurídicamente obligatorias" },
+      { question: "Una crítica habitual a los ODS es que pueden presentar conflictos entre sí, como por ejemplo entre...", options: ["La igualdad de género (ODS 5) y la educación de calidad (ODS 4)", "El crecimiento económico (ODS 8) y la acción por el clima (ODS 13)", "La salud y el bienestar (ODS 3) y la reducción de la pobreza (ODS 1)", "La paz y la justicia (ODS 16) y las alianzas (ODS 17)"], answer: "El crecimiento económico (ODS 8) y la acción por el clima (ODS 13)" }
+    ];
+
+    const quizQuestions1_3 = [
+      { question: "¿Cuál de estas acciones cotidianas NO contribuye directamente a los ODS?", options: ["Separar tus residuos para reciclar.", "Comprar solo productos de marcas internacionales.", "Usar transporte público o bicicleta en lugar del coche.", "Reducir el consumo de carne y elegir alimentos de temporada."], answer: "Comprar solo productos de marcas internacionales." }
+    ];
+
+    const allQuizQuestions = [
+      { id: 'comp_q1', type: 'multiple-choice', question: "¿Cuál de estos NO es un pilar fundamental del desarrollo sostenible?", options: ["Económico", "Social", "Cultural", "Medioambiental"], answer: "Cultural" },
+      { id: 'comp_q2', type: 'true-false', question: "El Informe Brundtland definió el desarrollo sostenible en 1987.", answer: true },
+      { id: 'comp_q3', type: 'fill-in-the-blank', question: "La Agenda 2030 de las Naciones Unidas establece [BLANK] Objetivos de Desarrollo Sostenible.", correctAnswer: "17" },
+      { id: 'comp_q4', type: 'matching', question: "Empareja cada reto con su tipo:",
+        pairs: [
+          { key: 'pobreza', text: 'Pobreza' },
+          { key: 'cambioClimatico', text: 'Cambio Climático' },
+          { key: 'educacion', text: 'Acceso a la Educación' },
+          { key: 'perdidaBiodiversidad', text: 'Pérdida de Biodiversidad' }
+        ],
+        options: [
+          { key: 'social', text: 'Reto Social' },
+          { key: 'ambiental', text: 'Reto Ambiental' }
+        ],
+        correctMatches: { pobreza: 'social', cambioClimatico: 'ambiental', educacion: 'social', perdidaBiodiversidad: 'ambiental' }
+      },
+      { id: 'comp_q5', type: 'multiple-choice', question: "¿Qué ODS se enfoca en 'garantizar el acceso a una energía asequible, segura, sostenible y moderna para todos'?", options: ["ODS 4: Educación de Calidad", "ODS 7: Energía Asequible y No Contaminante", "ODS 12: Producción y Consumo Responsables", "ODS 13: Acción por el Clima"], answer: "ODS 7: Energía Asequible y No Contaminante" },
+      { id: 'comp_q6', type: 'true-false', question: "Los ODS son un marco de acción universal, aplicable solo a países en desarrollo.", answer: false },
+      { id: 'comp_q7', type: 'fill-in-the-blank', question: "La acción de separar tus residuos para reciclar contribuye directamente al ODS [BLANK]: Producción y Consumo Responsables.", correctAnswer: "12" },
+      { id: 'comp_q8', type: 'multiple-choice', question: "¿Cuál de estos es un reto social clave de la sostenibilidad?", options: ["Sequía", "Incendios forestales", "Desigualdad social", "Contaminación del aire"], answer: "Desigualdad social" }
+    ];
+
+    const infographicItems = [
+      { title: 'Ahorro de Agua', icon: '💧', message: '¡Ahorrar agua en casa contribuye al ODS 6: Agua Limpia y Saneamiento! Cada gota cuenta para la gestión sostenible de este recurso vital.' },
+      { title: 'Dieta Sostenible', icon: '🥗', message: '¡Reducir tu consumo de carne y elegir alimentos de temporada apoya el ODS 15: Vida de Ecosistemas Terrestres y el ODS 2: Hambre Cero! Una dieta consciente disminuye la huella ecológica.' },
+      { title: 'Uso de Energía', icon: '💡', message: '¡Apagar las luces cuando sales de una habitación y usar electrodomésticos eficientes ayuda al ODS 7: Energía Asequible y No Contaminante! Es clave para un futuro energético más limpio.' },
+      { title: 'Reciclaje', icon: '♻️', message: '¡Separar tus residuos para reciclar contribuye al ODS 12: Producción y Consumo Responsables! Reducimos desechos y damos nueva vida a los materiales.' },
+      { title: 'Transporte Ecológico', icon: '🚲', message: '¡Optar por el transporte público, la bicicleta o caminar apoya el ODS 11: Ciudades y Comunidades Sostenibles y el ODS 13: Acción por el Clima! Reduce emisiones y mejora la calidad del aire.' },
+      { title: 'Consumo Ético', icon: '🛍️', message: '¡Elegir productos de comercio justo o apoyar negocios locales éticos contribuye al ODS 8: Trabajo Decente y Crecimiento Económico y al ODS 10: Reducción de las Desigualdades! Fomenta prácticas justas y equitativas.' }
+    ];
+
+    const challenges = [
+      { title: 'Desigualdad social', type: 'social', icon: '⚖️', description: 'Se refiere a las amplias diferencias en ingresos, oportunidades y acceso a servicios básicos (como sanidad o educación) entre distintos grupos de una sociedad. Esta brecha dificulta la cohesión social y el desarrollo equitativo.' },
+      { title: 'Pobreza', type: 'social', icon: '🤲', description: 'La falta de recursos económicos para satisfacer necesidades humanas fundamentales como la alimentación, la vivienda o la vestimenta. La pobreza extrema es uno de los mayores obstáculos para el desarrollo sostenible.' },
+      { title: 'Educación', type: 'social', icon: '🎓', description: 'El acceso limitado o nulo a una educación de calidad para millones de personas, especialmente niñas y mujeres en países en desarrollo. La educación es clave para romper el ciclo de la pobreza y fomentar la innovación.' },
+      { title: 'Sanidad', type: 'social', icon: '❤️‍🩹', description: 'Las dificultades para acceder a servicios de salud adecuados, la falta de infraestructuras sanitarias y la propagación de enfermedades son barreras importantes para el bienestar y el desarrollo de las comunidades.' },
+      { title: 'Pérdida de biodiversidad', type: 'environmental', icon: '🦋', description: 'La extinción acelerada de especies y la degradación de ecosistemas vitales (como selvas, arrecifes de coral). Esto pone en riesgo el equilibrio del planeta y servicios esenciales como la polinización.' },
+      { title: 'Sequía y escasez de agua', type: 'environmental', icon: '💧', description: 'La falta prolongada de agua, agravada por el cambio climático y la mala gestión de los recursos hídricos. Afecta a la agricultura, el suministro de agua potable y puede generar conflictos.' },
+      { title: 'Incendios forestales', type: 'environmental', icon: '🔥', description: 'El aumento en la frecuencia e intensidad de los incendios, a menudo ligados a olas de calor y sequías. Destruyen hábitats, liberan grandes cantidades de CO₂ y ponen en peligro a las comunidades.' }
+    ];
+
+    const reflectionQuestions = [
+      { id: 1, question: "¿Deberían los países con altas emisiones históricas tener una mayor responsabilidad que los países en desarrollo con altas emisiones actuales?", reflection: "Este es el principio de 'responsabilidades comunes pero diferenciadas'. Argumentos a favor sugieren que los países industrializados se enriquecieron durante más de un siglo sin restricciones ambientales, por lo que tienen una 'deuda climática'. Argumentos en contra se centran en que las emisiones actuales son las que importan y todos los grandes emisores deben actuar con la misma urgencia para evitar la catástrofe climática, sin importar su historia." },
+      { id: 2, question: "Viendo la brecha entre ricos y pobres, ¿dónde reside el mayor poder para el cambio: en las acciones individuales o en las políticas sistémicas?", reflection: "Ambas son cruciales y se retroalimentan. Las acciones individuales (reducir el consumo, cambiar de dieta) son importantes para generar conciencia y reducir la huella personal, pero su impacto agregado es limitado sin cambios estructurales. Las políticas sistémicas (impuestos al carbono, regulación industrial, inversión en renovables) tienen un potencial de cambio mucho mayor, y a menudo se logran gracias a la presión social y la demanda ciudadana generada por la conciencia individual." },
+      { id: 3, question: "El sector tecnológico emite tanto como la aviación, pero también crea soluciones. ¿Es la tecnología un villano o un héroe?", reflection: "La tecnología es una herramienta de doble filo. Es un 'villano' por su creciente consumo energético (centros de datos), la generación de residuos electrónicos y el fomento del hiperconsumo. Sin embargo, es un 'héroe' indispensable, ya que ofrece las soluciones clave: desarrollo de energías renovables, redes eléctricas inteligentes, inteligencia artificial para optimizar procesos, materiales sostenibles y herramientas de monitorización ambiental. La clave está en cómo la diseñamos, regulamos y utilizamos." }
+    ];
+    // -------------------- Navigation --------------------
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('section-' + id);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn[data-section]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-section') === id);
+      });
+      // scroll content area to top
+      const main = document.querySelector('.main-wrap');
+      if (main) main.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // -------------------- Modals --------------------
+    function showCustomMessage(message) {
+      document.getElementById('messageModalText').textContent = message;
+      document.getElementById('messageModal').classList.add('show');
+    }
+    function closeMessageModal() {
+      document.getElementById('messageModal').classList.remove('show');
+    }
+    function openChallengeModal(index) {
+      const c = challenges[index];
+      document.getElementById('challengeModalIcon').textContent = c.icon;
+      const title = document.getElementById('challengeModalTitle');
+      title.textContent = c.title;
+      title.className = 'text-3xl font-bold ' + (c.type === 'social' ? 'text-blue-800' : 'text-green-800');
+      const type = document.getElementById('challengeModalType');
+      type.textContent = c.type === 'social' ? 'Reto Social' : 'Reto Ambiental';
+      type.className = 'font-semibold ' + (c.type === 'social' ? 'text-blue-600' : 'text-green-600');
+      document.getElementById('challengeModalDesc').textContent = c.description;
+      document.getElementById('challengeModal').classList.add('show');
+    }
+    function closeChallengeModal(event) {
+      // if called from overlay click, only close when clicking overlay itself
+      if (event && event.target && event.target.id !== 'challengeModal') return;
+      document.getElementById('challengeModal').classList.remove('show');
+    }
+
+    // -------------------- Challenges Grid --------------------
+    function renderChallenges() {
+      const grid = document.getElementById('challengesGrid');
+      grid.innerHTML = challenges.map((c, i) => {
+        const bg = c.type === 'social' ? 'bg-blue-100' : 'bg-green-100';
+        const text = c.type === 'social' ? 'text-blue-800' : 'text-green-800';
+        return `
+          <div onclick="openChallengeModal(${i})" class="p-4 rounded-lg shadow-md flex flex-col items-center justify-center text-center cursor-pointer transition-transform transform hover:scale-105 ${bg}">
+            <span class="text-4xl mb-2">${c.icon}</span>
+            <h4 class="font-bold ${text}">${escapeHtml(c.title)}</h4>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------- Infographic --------------------
+    function renderInfographic() {
+      const grid = document.getElementById('infographicGrid');
+      grid.innerHTML = infographicItems.map((item, index) => `
+        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 flex flex-col items-center text-center cursor-pointer hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-1" onclick="showInfographicMessage(${index})">
+          <span class="text-5xl mb-4">${item.icon}</span>
+          <h4 class="text-xl font-bold text-gray-800 mb-2">${escapeHtml(item.title)}</h4>
+          <p class="text-sm text-gray-600">Haz clic para saber más</p>
+        </div>
+      `).join('');
+    }
+    function showInfographicMessage(index) {
+      showCustomMessage(infographicItems[index].message);
+    }
+
+    // -------------------- Reflection Accordion --------------------
+    let openReflectionId = null;
+    function renderReflections() {
+      const container = document.getElementById('reflectionAccordion');
+      container.innerHTML = reflectionQuestions.map(item => {
+        const isOpen = openReflectionId === item.id;
+        return `
+          <div class="border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+            <button onclick="toggleReflection(${item.id})" class="w-full flex justify-between items-center p-5 text-left font-semibold text-lg text-gray-800 bg-gray-50 hover:bg-gray-100 focus:outline-none transition-colors">
+              <span>${escapeHtml(item.question)}</span>
+              <svg class="chevron w-6 h-6 ${isOpen ? 'open' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="reflection-answer ${isOpen ? 'open' : ''} p-5 bg-white border-t border-gray-200">
+              <p class="text-gray-600 leading-relaxed"><strong class="text-gray-800">Puntos para la reflexión:</strong> ${escapeHtml(item.reflection)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function toggleReflection(id) {
+      openReflectionId = openReflectionId === id ? null : id;
+      renderReflections();
+    }
+
+    // -------------------- Generic Quiz Engine --------------------
+    function createQuiz(config) {
+      // config: { containerId, questions, colors: { accent, hover, radio, btn, btnHover, resultTitle, resultScore, resultBorderCorrect, resultBorderWrong, resultBgCorrect, resultBgWrong, optionCorrectBg, optionWrongBg, correctLabel, wrongText, resetBtn } }
+      const state = { index: 0, answers: {}, showResult: false };
+      const c = config.colors;
+
+      function render() {
+        const container = document.getElementById(config.containerId);
+        if (!container) return;
+        if (!state.showResult) {
+          const q = config.questions[state.index];
+          const selected = state.answers[state.index];
+          container.innerHTML = `
+            <div>
+              <p class="text-lg text-gray-800 mb-4">${escapeHtml(q.question)}</p>
+              <div class="flex flex-col space-y-3">
+                ${q.options.map((opt, idx) => `
+                  <label class="quiz-option ${c.hoverClass}" style="display:flex;">
+                    <input type="radio" class="form-radio h-5 w-5 ${c.radioText}" name="${config.containerId}-q-${state.index}" value="${escapeAttr(opt)}" ${selected === opt ? 'checked' : ''} onchange="window.__quizzes['${config.containerId}'].select(${idx})" style="accent-color: ${c.accentHex};">
+                    <span class="ml-3">${escapeHtml(opt)}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <button id="${config.containerId}-next" onclick="window.__quizzes['${config.containerId}'].next()" ${selected === undefined ? 'disabled' : ''} class="mt-6 ${c.btnBg} ${c.btnHover} text-white font-bold py-3 px-6 rounded-full shadow-md transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed">
+                ${state.index === config.questions.length - 1 ? 'Ver Resultado' : 'Siguiente Pregunta'}
+              </button>
+            </div>
+          `;
+        } else {
+          const score = config.questions.reduce((acc, q, i) => acc + (state.answers[i] === q.answer ? 1 : 0), 0);
+          container.innerHTML = `
+            <div class="text-left">
+              <p class="text-2xl font-bold ${c.resultTitle} mb-4 text-center">¡Resultados del Cuestionario!</p>
+              <p class="text-xl text-gray-800 mb-6 text-center">
+                Tu puntuación: <span class="${c.resultScore} font-extrabold">${score}</span> de <span class="${c.resultScore} font-extrabold">${config.questions.length}</span>
+              </p>
+              <div class="space-y-6">
+                ${config.questions.map((q, index) => {
+                  const userAnswer = state.answers[index];
+                  const isCorrect = userAnswer === q.answer;
+                  return `
+                    <div class="p-4 rounded-lg border-2 ${isCorrect ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50'}">
+                      <p class="font-semibold text-lg text-gray-800 mb-3">${index + 1}. ${escapeHtml(q.question)}</p>
+                      <div class="space-y-2">
+                        ${q.options.map(option => {
+                          const isUserAnswer = userAnswer === option;
+                          const isCorrectAnswer = q.answer === option;
+                          let optionStyle = "p-2 rounded-md text-gray-800";
+                          if (isCorrectAnswer) optionStyle += " bg-green-200 font-bold";
+                          if (isUserAnswer && !isCorrect) optionStyle += " bg-red-200 line-through";
+                          return `
+                            <div class="${optionStyle}">
+                              <span>${escapeHtml(option)}</span>
+                              ${isCorrectAnswer ? '<span class="ml-2 font-bold text-green-700">(Respuesta Correcta)</span>' : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                      ${!isCorrect ? `<p class="mt-2 text-sm text-red-700">Tu respuesta "${escapeHtml(userAnswer || '')}" fue incorrecta.</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="text-center">
+                <button onclick="window.__quizzes['${config.containerId}'].reset()" class="mt-8 ${c.resetBg} ${c.resetHover} text-white font-bold py-2 px-5 rounded-full shadow-md transition duration-300 ease-in-out">
+                  Repetir Cuestionario
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function select(optionIdx) {
+        state.answers[state.index] = config.questions[state.index].options[optionIdx];
+        render();
+      }
+      function next() {
+        if (state.answers[state.index] === undefined) return;
+        if (state.index < config.questions.length - 1) {
+          state.index++;
+          render();
+        } else {
+          state.showResult = true;
+          render();
+        }
+      }
+      function reset() {
+        state.index = 0;
+        state.answers = {};
+        state.showResult = false;
+        render();
+      }
+
+      return { render, select, next, reset, state };
+    }
+
+    window.__quizzes = {};
+    function setupQuizzes() {
+      // Quiz 1.1
+      window.__quizzes['quiz-1-1'] = createQuiz({
+        containerId: 'quiz-1-1',
+        questions: quizQuestions1_1,
+        colors: {
+          hoverClass: '',
+          radioText: 'text-blue-600',
+          accentHex: '#2563eb',
+          btnBg: 'bg-blue-600',
+          btnHover: 'hover:bg-blue-700',
+          resultTitle: 'text-blue-800',
+          resultScore: 'text-blue-600',
+          resetBg: 'bg-blue-500',
+          resetHover: 'hover:bg-blue-600'
+        }
+      });
+      window.__quizzes['quiz-1-1'].render();
+
+      // Quiz 1.1 challenges
+      window.__quizzes['quiz-1-1-challenges'] = createQuiz({
+        containerId: 'quiz-1-1-challenges',
+        questions: quizQuestions1_1_challenges,
+        colors: {
+          hoverClass: 'yellow',
+          radioText: 'text-yellow-600',
+          accentHex: '#ca8a04',
+          btnBg: 'bg-yellow-600',
+          btnHover: 'hover:bg-yellow-700',
+          resultTitle: 'text-yellow-800',
+          resultScore: 'text-yellow-600',
+          resetBg: 'bg-yellow-500',
+          resetHover: 'hover:bg-yellow-600'
+        }
+      });
+      window.__quizzes['quiz-1-1-challenges'].render();
+
+      // Quiz 2.1 (1.2 in code naming)
+      window.__quizzes['quiz-1-2'] = createQuiz({
+        containerId: 'quiz-1-2',
+        questions: quizQuestions1_2,
+        colors: {
+          hoverClass: 'red',
+          radioText: 'text-red-600',
+          accentHex: '#dc2626',
+          btnBg: 'bg-red-600',
+          btnHover: 'hover:bg-red-700',
+          resultTitle: 'text-red-800',
+          resultScore: 'text-red-600',
+          resetBg: 'bg-red-500',
+          resetHover: 'hover:bg-red-600'
+        }
+      });
+      window.__quizzes['quiz-1-2'].render();
+
+      // Quiz 2.2 (1.3) - simpler result view like original
+      window.__quizzes['quiz-1-3'] = createQuizSimple({
+        containerId: 'quiz-1-3',
+        questions: quizQuestions1_3,
+        colors: {
+          hoverClass: 'yellow',
+          radioText: 'text-yellow-600',
+          accentHex: '#ca8a04',
+          btnBg: 'bg-yellow-600',
+          btnHover: 'hover:bg-yellow-700',
+          resultTitle: 'text-yellow-800',
+          resultScore: 'text-yellow-600',
+          resetBg: 'bg-yellow-500',
+          resetHover: 'hover:bg-yellow-600'
+        }
+      });
+      window.__quizzes['quiz-1-3'].render();
+    }
+
+    // Simple result variant (used by 2.2 in original)
+    function createQuizSimple(config) {
+      const state = { index: 0, answers: {}, showResult: false };
+      const c = config.colors;
+      function render() {
+        const container = document.getElementById(config.containerId);
+        if (!container) return;
+        if (!state.showResult) {
+          const q = config.questions[state.index];
+          const selected = state.answers[state.index];
+          container.innerHTML = `
+            <div>
+              <p class="text-lg text-gray-800 mb-4">${escapeHtml(q.question)}</p>
+              <div class="flex flex-col space-y-3">
+                ${q.options.map((opt, idx) => `
+                  <label class="quiz-option ${c.hoverClass}" style="display:flex;">
+                    <input type="radio" class="form-radio h-5 w-5 ${c.radioText}" name="${config.containerId}-q-${state.index}" value="${escapeAttr(opt)}" ${selected === opt ? 'checked' : ''} onchange="window.__quizzes['${config.containerId}'].select(${idx})" style="accent-color: ${c.accentHex};">
+                    <span class="ml-3">${escapeHtml(opt)}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <button onclick="window.__quizzes['${config.containerId}'].next()" ${selected === undefined ? 'disabled' : ''} class="mt-6 ${c.btnBg} ${c.btnHover} text-white font-bold py-3 px-6 rounded-full shadow-md transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed">
+                ${state.index === config.questions.length - 1 ? 'Ver Resultado' : 'Siguiente Pregunta'}
+              </button>
+            </div>
+          `;
+        } else {
+          const score = config.questions.reduce((acc, q, i) => acc + (state.answers[i] === q.answer ? 1 : 0), 0);
+          container.innerHTML = `
+            <div class="text-center">
+              <p class="text-2xl font-bold ${c.resultTitle} mb-4">¡Cuestionario Completado!</p>
+              <p class="text-xl text-gray-800 mb-6">Tu puntuación: <span class="${c.resultScore} font-extrabold">${score}</span> de <span class="${c.resultScore} font-extrabold">${config.questions.length}</span></p>
+              <button onclick="window.__quizzes['${config.containerId}'].reset()" class="${c.resetBg} ${c.resetHover} text-white font-bold py-2 px-5 rounded-full shadow-md transition duration-300 ease-in-out">Repetir Cuestionario</button>
+            </div>
+          `;
+        }
+      }
+      function select(optionIdx) { state.answers[state.index] = config.questions[state.index].options[optionIdx]; render(); }
+      function next() {
+        if (state.answers[state.index] === undefined) return;
+        if (state.index < config.questions.length - 1) { state.index++; render(); }
+        else { state.showResult = true; render(); }
+      }
+      function reset() { state.index = 0; state.answers = {}; state.showResult = false; render(); }
+      return { render, select, next, reset, state };
+    }
+    // -------------------- Autoevaluación --------------------
+    const comprehensiveState = { answers: {}, showResult: false };
+
+    function renderComprehensiveQuiz() {
+      const container = document.getElementById('comprehensiveQuiz');
+      if (!container) return;
+
+      if (!comprehensiveState.showResult) {
+        container.innerHTML = `
+          <div class="space-y-10">
+            ${allQuizQuestions.map((q, index) => renderCompQuestion(q, index)).join('')}
+            <button onclick="submitComprehensiveQuiz()" class="mt-8 w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 px-6 rounded-full shadow-lg transition duration-300 ease-in-out">
+              Finalizar y Ver Resultados
+            </button>
+          </div>
+        `;
+      } else {
+        const score = calculateComprehensiveScore();
+        container.innerHTML = `
+          <div class="text-center bg-teal-50 p-8 rounded-lg shadow-xl border border-teal-200">
+            <h3 class="text-3xl font-bold text-teal-800 mb-6">¡Repaso Completado!</h3>
+            <p class="text-2xl text-gray-800 mb-6">Tu puntuación total: <span class="text-teal-600 font-extrabold">${score}</span> de <span class="text-teal-600 font-extrabold">${allQuizQuestions.length}</span></p>
+            <button onclick="resetComprehensiveQuiz()" class="mt-8 bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 rounded-full shadow-md transition duration-300 ease-in-out">Repetir Autoevaluación</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderCompQuestion(q, index) {
+      let inner = '';
+      if (q.type === 'multiple-choice') {
+        inner = `
+          <div class="flex flex-col space-y-2">
+            ${q.options.map((option, optIdx) => `
+              <label class="inline-flex items-center text-lg text-gray-700 cursor-pointer p-2 rounded-md hover:bg-gray-50 transition duration-200 ease-in-out">
+                <input type="radio" class="form-radio h-5 w-5 text-blue-600" name="mc-q-${q.id}" value="${escapeAttr(option)}" ${comprehensiveState.answers[q.id] === option ? 'checked' : ''} onchange="handleComprehensiveAnswerChange('${q.id}', this.value)" style="accent-color:#2563eb;">
+                <span class="ml-3">${escapeHtml(option)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'true-false') {
+        inner = `
+          <div class="flex flex-col space-y-2">
+            <label class="inline-flex items-center text-lg text-gray-700 cursor-pointer p-2 rounded-md hover:bg-gray-50 transition duration-200 ease-in-out">
+              <input type="radio" class="form-radio h-5 w-5 text-blue-600" name="tf-q-${q.id}" value="true" ${comprehensiveState.answers[q.id] === true ? 'checked' : ''} onchange="handleComprehensiveAnswerChange('${q.id}', true)" style="accent-color:#2563eb;">
+              <span class="ml-3">Verdadero</span>
+            </label>
+            <label class="inline-flex items-center text-lg text-gray-700 cursor-pointer p-2 rounded-md hover:bg-gray-50 transition duration-200 ease-in-out">
+              <input type="radio" class="form-radio h-5 w-5 text-blue-600" name="tf-q-${q.id}" value="false" ${comprehensiveState.answers[q.id] === false ? 'checked' : ''} onchange="handleComprehensiveAnswerChange('${q.id}', false)" style="accent-color:#2563eb;">
+              <span class="ml-3">Falso</span>
+            </label>
+          </div>
+        `;
+      } else if (q.type === 'fill-in-the-blank') {
+        const val = comprehensiveState.answers[q.id] || '';
+        inner = `
+          <div><input type="text" class="w-full p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-gray-700" placeholder="Escribe tu respuesta aquí..." value="${escapeAttr(val)}" oninput="handleComprehensiveAnswerChange('${q.id}', this.value)"></div>
+        `;
+      } else if (q.type === 'matching') {
+        inner = `
+          <div class="grid grid-cols-2 gap-4">
+            ${q.pairs.map(pair => {
+              const current = (comprehensiveState.answers[q.id] && comprehensiveState.answers[q.id][pair.key]) || '';
+              return `
+                <div class="flex items-center justify-between p-2 border border-gray-200 rounded-md">
+                  <span class="text-lg text-gray-800 font-medium">${escapeHtml(pair.text)}</span>
+                  <select class="p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-gray-700" onchange="handleComprehensiveMatchChange('${q.id}', '${pair.key}', this.value)">
+                    <option value="">Selecciona...</option>
+                    ${q.options.map(option => `<option value="${option.key}" ${current === option.key ? 'selected' : ''}>${escapeHtml(option.text)}</option>`).join('')}
+                  </select>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+          <p class="text-xl font-semibold text-gray-900 mb-4">${index + 1}. ${escapeHtml(q.question)}</p>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function handleComprehensiveAnswerChange(questionId, value) {
+      comprehensiveState.answers[questionId] = value;
+      // don't re-render whole quiz to avoid losing focus on text input; update only stored state
+      // but for radios/matching we want checked state consistency; safe to re-render for non-text
+      const q = allQuizQuestions.find(x => x.id === questionId);
+      if (q && q.type !== 'fill-in-the-blank') {
+        // preserve scroll position
+        const main = document.querySelector('.main-wrap');
+        const scrollPos = main ? main.scrollTop : window.scrollY;
+        renderComprehensiveQuiz();
+        if (main) main.scrollTop = scrollPos;
+      }
+    }
+
+    function handleComprehensiveMatchChange(questionId, pairKey, value) {
+      const current = Object.assign({}, comprehensiveState.answers[questionId] || {});
+      current[pairKey] = value;
+      comprehensiveState.answers[questionId] = current;
+      const main = document.querySelector('.main-wrap');
+      const scrollPos = main ? main.scrollTop : window.scrollY;
+      renderComprehensiveQuiz();
+      if (main) main.scrollTop = scrollPos;
+    }
+
+    function calculateComprehensiveScore() {
+      let score = 0;
+      allQuizQuestions.forEach(q => {
+        const userAnswer = comprehensiveState.answers[q.id];
+        if (q.type === 'multiple-choice' || q.type === 'true-false') {
+          if (userAnswer === q.answer) score++;
+        } else if (q.type === 'fill-in-the-blank') {
+          if (userAnswer && userAnswer.trim().toLowerCase() === q.correctAnswer.toLowerCase()) score++;
+        } else if (q.type === 'matching') {
+          let allMatched = true;
+          for (const pairKey in q.correctMatches) {
+            if (!userAnswer || userAnswer[pairKey] !== q.correctMatches[pairKey]) { allMatched = false; break; }
+          }
+          if (allMatched && Object.keys(userAnswer || {}).length === Object.keys(q.correctMatches).length) score++;
+        }
+      });
+      return score;
+    }
+
+    function submitComprehensiveQuiz() {
+      comprehensiveState.showResult = true;
+      renderComprehensiveQuiz();
+      const main = document.querySelector('.main-wrap');
+      if (main) main.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function resetComprehensiveQuiz() {
+      comprehensiveState.answers = {};
+      comprehensiveState.showResult = false;
+      renderComprehensiveQuiz();
+    }
+    // -------------------- Utilities --------------------
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#096;');
+    }
+
+    // -------------------- Init --------------------
+    document.addEventListener('DOMContentLoaded', function() {
+      renderChallenges();
+      renderInfographic();
+      renderReflections();
+      setupQuizzes();
+      renderComprehensiveQuiz();
+      showSection('home');
+    });
+  </script>
+</body>
+</html>
