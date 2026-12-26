@@ -1,6 +1,6 @@
-# Sostenibilidad FP
+# Sostenibilidad aplicada a los sectores productivos
 
-Material interactivo de la asignatura de **Sostenibilidad** (FP), publicado con GitHub Pages.
+Material interactivo de la asignatura **Sostenibilidad aplicada a los sectores productivos** (CFGM y CFGS), impartida por Toni Cambra en el CIPFP Mislata. Publicado con GitHub Pages.
 
 ## Contenidos
 
